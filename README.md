@@ -71,6 +71,26 @@ bash run/longbench/scripts/run_qwen2/run_qwen2_7b_instruct_dynamic_v11_maxpool.s
 
 ---
 
+## LongBench comparison and performance measurements
+
+Pass configuration directories (the directories that directly contain datasets such as `qasper/`) to the comparison command. It reads the existing prediction files and writes `comparison.csv`. An existing run can be scored without a model or GPU. Add `--plot` to write `comparison.svg` when runs have paired LongBench predictions and measured cache sizes (requires Matplotlib).
+
+```bash
+python run/longbench/compare.py --results_dir results/qwen2-7b-instruct_dynamickv_v11_512_8_7_maxpool results/qwen2-7b-instruct_fullkv_512_8_7_maxpool --plot
+```
+
+Use `--profile_perf` with your usual `pred.py` command to collect measurements alongside new predictions. To add measurements to an existing run, pass the same model, dataset sampling, and compression arguments with `--perf_only`. This mode leaves the existing prediction files in place. Both commands use the same dataset and method directory names as the original runner.
+
+```bash
+python run/longbench/pred.py --model_path /path/to/qwen2-7b-instruct --model_name qwen2-7b-instruct --dataset_file data/LongBench --save_dir results --method dynamickv_v11 --max_capacity_prompts 512 --window_size 8 --kernel_sizes 7 --pooling maxpool --datasets qasper --perf_only --perf_repeats 3 --perf_max_examples 10 --perf_diagnostics
+```
+
+- Profiling requires one CUDA device and batch size 1. Cache measurements include backing storage, and the Prefill and Decode memory peaks use PyTorch's allocated-byte counters. Decode uses a deterministic continuation shared by matching prompts, with 128 forward steps by default. LongBench predictions continue to use the task's own stopping rules.
+- `--perf_fixed_lengths 4096 8192 16384` measures exact synthetic input lengths derived from dataset prompts. Use a separate `--save_dir` for this workload. To build the quality–cache curve, profile the actual task input without this flag. The curve uses the shared measured samples for all included points in a model and split.
+- Sidecars are named `<method>.perf.jsonl`. The run manifest records the settings, software versions and device. In the CSV, `quality_pair` reports paired task-score deltas and confidence intervals. `performance_pair` reports actual byte differences and the number of requests within 5% of the baseline's bytes. `equal_bytes_quality_pair` and `equal_length_quality_pair` show the corresponding paired quality comparisons when available. Default baselines are `dynamickv_v11` and `fullkv`. Fields for unavailable measurements are empty.
+- Use `--datasets qasper_e` to evaluate the supplied LongBench-E file. The comparison tool detects `_e` directories and records. For older LongBench-E results without split labels, pass `--longbench_e` when comparing those directories.
+- New cache implementations can expose `iter_kv_cache_metrics()` and yield `CacheLayer` records with cache tensors, metadata, and optional generation-tail tensors. For new selectors, use the optional `selection_trace()` observer to record per-head scores and final token positions in the separate diagnostic pass.
+
 ## 📚 Citation
 
 If you find DynamicKV useful, please cite our paper:

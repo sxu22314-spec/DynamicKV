@@ -1,10 +1,7 @@
 import re
 import string
 
-import jieba
-from fuzzywuzzy import fuzz
 from collections import Counter
-from rouge import Rouge
 
 def normalize_answer(s):
     """Lower text and remove punctuation, articles and extra whitespace."""
@@ -75,6 +72,8 @@ def retrieval_zh_score(prediction, ground_truth, **kwargs):
     return float(final_score)
 
 def code_sim_score(prediction, ground_truth, **kwargs):
+    from fuzzywuzzy import fuzz
+
     all_lines = prediction.lstrip('\n').split('\n')
     prediction = ""
     for line in all_lines:
@@ -99,6 +98,8 @@ def classification_score(prediction, ground_truth, **kwargs):
     return score
     
 def rouge_score(prediction, ground_truth, **kwargs):
+    from rouge import Rouge
+
     rouge = Rouge()
     try:
         scores = rouge.get_scores([prediction], [ground_truth], avg=True)
@@ -107,6 +108,8 @@ def rouge_score(prediction, ground_truth, **kwargs):
     return scores["rouge-l"]["f"]
 
 def rouge_zh_score(prediction, ground_truth, **kwargs):
+    import jieba
+
     prediction = " ".join(list(jieba.cut(prediction, cut_all=False)))
     ground_truth = " ".join(list(jieba.cut(ground_truth, cut_all=False))) 
     score = rouge_score(prediction, ground_truth)
@@ -132,6 +135,8 @@ def qa_f1_score(prediction, ground_truth, **kwargs):
 
 
 def qa_f1_zh_score(prediction, ground_truth, **kwargs):
+    import jieba
+
     prediction_tokens = list(jieba.cut(prediction, cut_all=False))
     ground_truth_tokens = list(jieba.cut(ground_truth, cut_all=False))
     prediction_tokens = [normalize_zh_answer(token) for token in prediction_tokens]

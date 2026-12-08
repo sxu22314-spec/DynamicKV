@@ -45,20 +45,26 @@ def parse_args(args=None):
     parser.add_argument('--longbench_e', action='store_true', help="Evaluate on LongBench-E")
     return parser.parse_args(args)
 
+def score_sample(dataset, prediction, ground_truths, all_classes):
+    if dataset in {"trec", "triviaqa", "samsum", "lsht"}:
+        prediction = prediction.lstrip('\n').split('\n')[0]
+    metric = dataset2metric[dataset]
+    return max((metric(prediction, answer, all_classes=all_classes)
+                for answer in ground_truths), default=0.0)
+
+
+def length_bucket(length):
+    if length < 4000:
+        return "0-4k"
+    if length < 8000:
+        return "4-8k"
+    return "8k+"
+
+
 def scorer_e(dataset, predictions, answers, lengths, all_classes):
     scores = {"0-4k": [], "4-8k": [], "8k+": []}
     for (prediction, ground_truths, length) in zip(predictions, answers, lengths):
-        score = 0.
-        if dataset in ["trec", "triviaqa", "samsum", "lsht"]:
-            prediction = prediction.lstrip('\n').split('\n')[0]
-        for ground_truth in ground_truths:
-            score = max(score, dataset2metric[dataset](prediction, ground_truth, all_classes=all_classes))
-        if length < 4000:
-            scores["0-4k"].append(score)
-        elif length < 8000:
-            scores["4-8k"].append(score)
-        else:
-            scores["8k+"].append(score)
+        scores[length_bucket(length)].append(score_sample(dataset, prediction, ground_truths, all_classes))
     for key in scores.keys():
         scores[key] = round(100 * np.mean(scores[key]), 2)
     return scores
@@ -66,12 +72,7 @@ def scorer_e(dataset, predictions, answers, lengths, all_classes):
 def scorer(dataset, predictions, answers, all_classes):
     total_score = 0.
     for (prediction, ground_truths) in zip(predictions, answers):
-        score = 0.
-        if dataset in ["trec", "triviaqa", "samsum", "lsht"]:
-            prediction = prediction.lstrip('\n').split('\n')[0]
-        for ground_truth in ground_truths:
-            score = max(score, dataset2metric[dataset](prediction, ground_truth, all_classes=all_classes))
-        total_score += score
+        total_score += score_sample(dataset, prediction, ground_truths, all_classes)
     return round(100 * total_score / len(predictions), 2)
 
 if __name__ == '__main__':

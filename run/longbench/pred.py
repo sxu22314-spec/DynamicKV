@@ -1,7 +1,8 @@
-import os
 import json
 import random
 import argparse
+from contextlib import ExitStack
+from pathlib import Path
 
 import numpy as np
 from tqdm import tqdm
@@ -9,8 +10,10 @@ from tqdm import tqdm
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import sys
-sys.path.append("/DynamicKV")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from kv_compression.token_drop.monkeypatch import replace_attention
+from perf import (PerfCollector, atomic_jsonl, benchmark_tokens, clear_request_state,
+                  continuation_tokens, token_digest, write_manifest)
 datasets = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", \
             "gov_report", "qmsum", "multi_news", "trec", "triviaqa", "samsum", \
             "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
@@ -90,171 +93,140 @@ def build_chat(prompt):
         prompt = f"[INST] {prompt} [/INST]"
         return prompt
 
-def inference_preds(args):
-    print("Loading data...")  
-    test_data = []  
-    prompts = []
-    inputs = []
-    contexts = []
-    answerss = []
-    lengths = []
-    datasets = []
-    languages = []
-    all_classess = []
-    _ids = []
-    input_max_len = 0
-    
-    for key in model2maxlen:
-        if key in args.model_path:
-            model_max_len = model2maxlen[key]
-    print(f"Current model {args.model_name}\tmax len {model_max_len}")
-    output_max_len = dataset2maxlen[args.dataset]
-    
-    with open(args.data_file) as fp:
-        for line in fp:
-            example = json.loads(line)
-            length = example["length"]
-            if length > input_max_len: input_max_len = length
-            
-            prompt = model2prompt[args.dataset].format(**example)
+def configure_capacity(args, input_length):
+    if args.method == "fullkv":
+        return None
+    capacity = args.max_capacity_prompts
+    if capacity == -1:
+        capacity = round(input_length * args.max_capacity_prompts_ratio)
+    window = {"pyramidkv": 8, "snapkv": 32, "streamingllm": 32, "h2o": 32}.get(
+        args.method, args.window_size)
+    for layer in model.model.layers:
+        attention = layer.attention if "internlm" in args.model_name else layer.self_attn
+        attention.config.window_size = window
+        attention.config.max_capacity_prompt = capacity
+        attention.config.kernel_size = args.kernel_sizes
+        attention.config.pooling = args.pooling
+        if "dynamic" in args.method:
+            attention.config.radio_max = args.radio_max
+    return capacity
 
-            example["prompt"] = prompt
-                
-            test_data.append(example)
-        
-    print(f"Max Length is {input_max_len}")
-        
+
+def profile_sample(args, collector, ids, sample_id, generated_tokens, warmed_lengths):
+    if args.perf_fixed_lengths:
+        workloads = (("fixed", benchmark_tokens(ids, length)) for length in args.perf_fixed_lengths)
+    else:
+        workloads = (("longbench", ids),)
+    for workload, prompt_ids in workloads:
+        length = prompt_ids.size(-1)
+        capacity = configure_capacity(args, length)
+        continuation = continuation_tokens(prompt_ids, args.perf_decode_steps)
+        metadata = {
+            "_id": sample_id, "dataset": args.dataset, "method": args.method,
+            "split": "longbench-e" if args.dataset.endswith("_e") else "longbench",
+            "workload": workload, "input_tokens": length, "decode_steps": args.perf_decode_steps,
+            "prompt_sha256": token_digest(prompt_ids), "continuation_sha256": token_digest(continuation),
+            "requested_capacity": capacity,
+            "generated_tokens": generated_tokens if workload == "longbench" else None,
+        }
+        if length not in warmed_lengths:
+            for _ in range(args.perf_warmups):
+                collector.measure(prompt_ids, continuation)
+            warmed_lengths.add(length)
+        for repeat in range(args.perf_repeats):
+            row = {**metadata, "repeat": repeat, **collector.measure(prompt_ids, continuation)}
+            if repeat == 0 and args.perf_diagnostics:
+                row["selection"] = collector.diagnostics(prompt_ids)
+            yield row
+    clear_request_state(model)
+
+
+def inference_preds(args):
+    print("Loading data...")
+    model_max_len = getattr(model.config, "max_position_embeddings", None)
+    for key in model2maxlen:
+        if key in args.model_path.lower():
+            model_max_len = model2maxlen[key]
+    if model_max_len is None:
+        raise ValueError("Could not determine maximum prompt length for this model")
+    print(f"Current model {args.model_name}\tmax len {model_max_len}")
+    task = args.dataset.removesuffix("_e")
+    output_max_len = dataset2maxlen[task]
+
+    with open(args.data_file, encoding="utf-8") as fp:
+        test_data = [json.loads(line) for line in fp if line.strip()]
+    print(f"Max Length is {max((row['length'] for row in test_data), default=0)}")
     if args.max_num_examples and len(test_data) > args.max_num_examples:
         if args.sample_method == "random":
             test_data = random.sample(test_data, args.max_num_examples)
-        elif args.sample_method == "topk":
+        else:
             test_data = test_data[:args.max_num_examples]
-    
-    
-    for example in test_data:
-        
-        prompts.append(example["prompt"])
-        inputs.append(example["input"])
-        contexts.append(example["context"])
-        answerss.append(example["answers"])
-        lengths.append(example["length"])
-        datasets.append(example["dataset"])
-        languages.append(example["language"])
-        all_classess.append(example["all_classes"])
-        _ids.append(example["_id"])
+    if args.perf_only and args.perf_max_examples is not None:
+        test_data = test_data[:args.perf_max_examples]
 
     print("Finish loading model and tokenizer")
     args.method = args.method.lower()
     prefix_name = f"{args.model_name}_{args.method}_{args.max_capacity_prompts}_{args.window_size}_{args.kernel_sizes}_{args.pooling}"
-    os.makedirs(os.path.join(args.save_dir, prefix_name, args.dataset), exist_ok=True)
-    fout = open(os.path.join(args.save_dir, prefix_name, args.dataset, f"{args.method}.json"), "w")
-     
-    for i in tqdm(range(0, len(prompts), args.eval_batch_size)):
-        
-        batch_prompts = prompts[i:i+args.eval_batch_size]
-        batch_inputs = inputs[i:i+args.eval_batch_size]
-        batch_contexts = contexts[i:i+args.eval_batch_size]
-        batch_answerss = answerss[i:i+args.eval_batch_size]
-        batch_lengths = lengths[i:i+args.eval_batch_size]
-        
-        batch_datasets = datasets[i:i+args.eval_batch_size]
-        batch_languages = languages[i:i+args.eval_batch_size]
-        batch_all_classess = all_classess[i:i+args.eval_batch_size]
-        batch__ids = _ids[i:i+args.eval_batch_size]
-        
-        tokenized_prompts = tokenizer(batch_prompts, padding="longest", return_tensors="pt", add_special_tokens=True).to('cuda')
-        batch_input_ids = tokenized_prompts.input_ids
+    run_dir = Path(args.save_dir) / prefix_name
+    dataset_dir = run_dir / args.dataset
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    collector = PerfCollector(model, args.perf_decode_steps) if args.profile_perf else None
+    warmed_lengths = set()
+    if collector:
+        if any(length > model_max_len for length in args.perf_fixed_lengths):
+            raise ValueError(f"Fixed profile input exceeds model prompt limit ({model_max_len})")
+        write_manifest(run_dir / "run_manifest.json", args, model, args.model_path)
 
-        if len(batch_input_ids[0]) > model_max_len:
-            half = int(model_max_len/2)
-            prompt = tokenizer.decode(batch_input_ids[0][:half], skip_special_tokens=True)+tokenizer.decode(batch_input_ids[0][-half:], skip_special_tokens=True)
-            tokenized_prompts = tokenizer(prompt, padding="longest", return_tensors="pt", add_special_tokens=True).to('cuda')
-            batch_input_ids = tokenized_prompts.input_ids
-        
-        if args.max_capacity_prompts != -1:
-            max_capacity_prompts = args.max_capacity_prompts
-        elif args.max_capacity_prompts_ratio != -1:
-            max_capacity_prompts = round(batch_input_ids.shape[1] * args.max_capacity_prompts_ratio)
-        
-        if args.method != "fullkv":
-            if args.method == "pyramidkv":
-                window_sizes = 8
-            elif args.method in ["snapkv", "streamingllm", "h2o"]:
-                window_sizes = 32
-            else:
-                window_sizes = args.window_size
-    
-            kernel_sizes = args.kernel_sizes
-            pooling = args.pooling
-            
-            layers = len(model.model.layers)
-            # check if window_sizes is a list
-            if "internlm" in args.model_name:
-                for i in range(layers):
-                    model.model.layers[i].attention.config.window_size = window_sizes
-                    model.model.layers[i].attention.config.max_capacity_prompt = max_capacity_prompts
-                    model.model.layers[i].attention.config.kernel_size = kernel_sizes
-                    model.model.layers[i].attention.config.pooling = pooling
-                    if "dynamic" in args.method :
-                        model.model.layers[i].attention.config.radio_max = args.radio_max
-            else:
-                for i in range(layers):
-                    model.model.layers[i].self_attn.config.window_size = window_sizes
-                    model.model.layers[i].self_attn.config.max_capacity_prompt = max_capacity_prompts
-                    model.model.layers[i].self_attn.config.kernel_size = kernel_sizes
-                    model.model.layers[i].self_attn.config.pooling = pooling
-                    if "dynamic" in args.method :
-                        model.model.layers[i].self_attn.config.radio_max = args.radio_max
-                    
+    with ExitStack() as stack:
+        perf_file = None
+        predictions = None
+        if collector:
+            perf_file = stack.enter_context(atomic_jsonl(dataset_dir / f"{args.method}.perf.jsonl"))
+        if not args.perf_only:
+            prediction_path = dataset_dir / f"{args.method}.json"
+            writer = atomic_jsonl(prediction_path) if collector else prediction_path.open("w", encoding="utf-8")
+            predictions = stack.enter_context(writer)
 
-        context_length = batch_input_ids.shape[-1]
-        if args.dataset == "samsum":
-            output = model.generate(
-                **tokenized_prompts,
-                max_new_tokens=output_max_len,
-                num_beams=1,
-                do_sample=False,
-                temperature=1.0,
-                min_length=context_length+1,
-                eos_token_id=[tokenizer.eos_token_id, tokenizer.encode("\n", add_special_tokens=False)[-1]]
-            )
-        else:
-            output = model.generate(
-                **tokenized_prompts,
-                max_new_tokens=output_max_len,
-                num_beams=1,
-                do_sample=False,
-                temperature=1.0,
-            )
+        for i in tqdm(range(0, len(test_data), args.eval_batch_size)):
+            batch = test_data[i:i + args.eval_batch_size]
+            prompts = [model2prompt[task].format(**example) for example in batch]
+            options = dict(padding="longest", return_tensors="pt", add_special_tokens=True)
+            tokenized = tokenizer(prompts, **options).to("cuda")
+            if tokenized.input_ids.size(-1) > model_max_len:
+                half = model_max_len // 2
+                truncated = []
+                for ids, mask in zip(tokenized.input_ids, tokenized.attention_mask):
+                    ids = ids[mask.bool()]
+                    if len(ids) > model_max_len:
+                        truncated.append(tokenizer.decode(ids[:half], skip_special_tokens=True)
+                                         + tokenizer.decode(ids[-half:], skip_special_tokens=True))
+                    else:
+                        truncated.append(prompts[len(truncated)])
+                tokenized = tokenizer(truncated, **options).to("cuda")
 
+            input_length = tokenized.input_ids.size(-1)
+            generated_tokens = None
+            if predictions is not None:
+                configure_capacity(args, input_length)
+                generation = dict(max_new_tokens=output_max_len, num_beams=1, do_sample=False, temperature=1.0)
+                if task == "samsum":
+                    generation["min_length"] = input_length + 1
+                    generation["eos_token_id"] = [tokenizer.eos_token_id, tokenizer.encode("\n", add_special_tokens=False)[-1]]
+                output = model.generate(**tokenized, **generation)
+                generated_tokens = output.size(-1) - input_length
+                answers = tokenizer.batch_decode(output[:, input_length:], skip_special_tokens=True)
+                del output
+                for prompt, example, answer in zip(prompts, batch, answers):
+                    metadata = {key: example[key] for key in ("input", "context", "answers", "length", "dataset",
+                                                               "language", "all_classes", "_id")}
+                    predictions.write(json.dumps({"prompt": prompt, "pred": answer, **metadata}) + "\n")
 
-        batch_outputs =tokenizer.batch_decode([output[0][context_length:]], skip_special_tokens=True)
-        
-        
-        batch_generations = batch_outputs
-
-        torch.cuda.empty_cache()
-
-        for j in range(args.eval_batch_size):
-            
-            example = {}
-            
-            example["prompt"] = batch_prompts[j]
-            example["input"] = batch_inputs[j]
-            example["context"] = batch_contexts[j]
-            example["answers"] = batch_answerss[j]
-            example["pred"] = batch_generations[j]
-            example["length"] = batch_lengths[j]
-            
-            example["dataset"] = batch_datasets[j]
-            example["language"] = batch_languages[j]
-            example["all_classes"] = batch_all_classess[j]
-            example["_id"] = batch__ids[j]
-
-
-            fout.write(json.dumps(example) + "\n")
-    
-    
+            if perf_file is not None and (args.perf_max_examples is None or i < args.perf_max_examples):
+                for row in profile_sample(args, collector, tokenized.input_ids, batch[0]["_id"],
+                                          generated_tokens, warmed_lengths):
+                    perf_file.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
+            if predictions is not None:
+                torch.cuda.empty_cache()
 
 
 def _args(parser):
@@ -279,7 +251,31 @@ def _args(parser):
     parser.add_argument("--kernel_sizes", type=int, default=7, help="")
     parser.add_argument("--pooling", type=str, default="avgpool", help="")
     parser.add_argument("--radio_max", type=float, default=5.0, help="")
+    parser.add_argument("--datasets", nargs="+", help="Evaluate the named datasets, including available _e files")
+    parser.add_argument("--profile_perf", action="store_true", help="Collect performance in separate fixed-decode passes")
+    parser.add_argument("--perf_only", action="store_true", help="Collect performance without writing predictions")
+    parser.add_argument("--perf_decode_steps", type=int, default=128)
+    parser.add_argument("--perf_repeats", type=int, default=1)
+    parser.add_argument("--perf_warmups", type=int, default=1, help="Untimed repetitions for the first prompt per length")
+    parser.add_argument("--perf_fixed_lengths", nargs="*", type=int, default=[], help="Profile exact synthetic lengths derived from each prompt")
+    parser.add_argument("--perf_max_examples", type=int, help="Limit profiled samples per dataset")
+    parser.add_argument("--perf_diagnostics", action="store_true", help="Trace selection in an extra untimed prefill")
     args = parser.parse_args()
+    args.profile_perf = args.profile_perf or args.perf_only
+    if args.profile_perf:
+        if args.eval_batch_size != 1 or not args.use_cache:
+            parser.error("Performance profiling requires batch size 1 and KV caching")
+        if args.perf_decode_steps < 1 or args.perf_repeats < 1 or args.perf_warmups < 0:
+            parser.error("Set positive Decode steps/repeats and a nonnegative warmup count")
+        if args.perf_max_examples is not None and args.perf_max_examples < 1:
+            parser.error("--perf_max_examples must be positive")
+        if any(length < 1 for length in args.perf_fixed_lengths):
+            parser.error("Fixed profile lengths must be positive")
+        args.perf_fixed_lengths = list(dict.fromkeys(args.perf_fixed_lengths))
+    if args.max_capacity_prompts == -1 and args.max_capacity_prompts_ratio <= 0:
+        parser.error("--max_capacity_prompts -1 requires a positive --max_capacity_prompts_ratio")
+    if args.datasets and any(name.removesuffix("_e") not in model2prompt for name in args.datasets):
+        parser.error("Every --datasets entry must have a registered prompt template")
     return args
 
 if __name__ == "__main__":
@@ -310,8 +306,9 @@ if __name__ == "__main__":
         trust_remote_code=True ## internlm 09.02 zxb
     )
     if args.model_name is None:
-        args.model_name = args.model_path.split("/")[-1].lower()
-    args.model_path = args.model_path.lower()
+        args.model_name = Path(args.model_path).name.lower()
+    if args.profile_perf and (model.device.type != "cuda" or any(p.device != model.device for p in model.parameters())):
+        parser.error("Performance profiling requires the model on a single CUDA device")
     
     if "llama" in args.model_name:
         replace_attention(model_type="llama", method=args.method.lower())
@@ -330,7 +327,7 @@ if __name__ == "__main__":
         
     model.eval()
 
-    for idx, dataset in enumerate(datasets):
+    for idx, dataset in enumerate(args.datasets or datasets):
         
         print(f"Working on max_capacity_prompts {args.max_capacity_prompts} dataset {dataset} - {idx}/{len(datasets)}")
         

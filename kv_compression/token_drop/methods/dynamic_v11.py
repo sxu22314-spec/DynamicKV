@@ -1,10 +1,9 @@
 
 import torch
+from ..telemetry import selection_trace
 import torch.nn.functional as F
 import torch.nn as nn
 import math
-import jsonlines
-import torch
 
 class DynamicKVClusterV11():
     def __init__(self, 
@@ -59,6 +58,9 @@ class DynamicKVClusterV11():
             elif self.pooling == 'maxpool': attn_cache = F.max_pool1d(attn_weights_sum, kernel_size = self.kernel_size, padding=self.kernel_size//2, stride=1)
             else: raise ValueError('Pooling method not supported')
             indices = attn_cache.topk(self.budget_size, dim=-1).indices
+            trace = selection_trace()
+            if trace is not None:
+                trace.record_v11_candidate(self.layer_idx, attn_cache, indices, self.window_size)
             indices = indices.unsqueeze(-1).expand(-1, -1, -1, head_dim)
             
             k_past_compress = key_states[:, :, :-self.window_size, :].gather(dim = 2, index = indices)
@@ -122,9 +124,12 @@ class DynamicKVClusterV11():
         
         if min(budget_length_fix) < int(self.radio_min * self.base):
             print(f"Attention!!! The min number of budget_length_fix is {min(budget_length_fix)}")
-        for k_cache, v_cache, fix_length in zip(budget_k_cache, budget_v_cache, budget_length_fix):
+        trace = selection_trace()
+        for layer, (k_cache, v_cache, fix_length) in enumerate(zip(budget_k_cache, budget_v_cache, budget_length_fix)):
             if fix_length > gather_attn.shape[3]:
                 fix_length = gather_attn.shape[3]
+            if trace is not None:
+                trace.crop_v11_prefix(layer, fix_length)
             k_cache_f = k_cache[:,:,:fix_length,:]
             v_cache_f = v_cache[:,:,:fix_length,:]
             k_cur = k_cache[:, :, -self.window_size:, :]
