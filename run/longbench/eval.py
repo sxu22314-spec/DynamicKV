@@ -105,7 +105,8 @@ if __name__ == '__main__':
         
         results_list[0].append(dataset)
 
-        for idx, method in enumerate(["fullkv", "snapkv", "streamingllm", "h2o", "pyramidkv", "dynamickv_v7", "dynamickv_v9", "dynamickv_v8", "dynamickv_v10", "dynamickv_v11"]):
+        #for idx, method in enumerate(["fullkv", "snapkv", "streamingllm", "h2o", "pyramidkv", "dynamickv_v7", "dynamickv_v9", "dynamickv_v8", "dynamickv_v10", "dynamickv_v11"]):
+        for idx, method in enumerate(["dynamickv_v11"]):
             try:
                 args.method = method
                 args.dataset = dataset
