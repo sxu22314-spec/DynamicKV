@@ -14,8 +14,6 @@ from .qwen2_model_impl.utils import prepare_inputs_for_generation_qwen2
 from .internlm_model_impl.utils import prepare_inputs_for_generation_internlm
 
 import sys
-sys.path.append('/root/.cache/huggingface/modules')
-import transformers_modules.internlm2_5_7b_chat_1m.modeling_internlm2
 
 llama_forward_function_map = {
     "dynamickv_v11": llama_flash_attn2_forward_DynamicKV_V11
@@ -50,7 +48,9 @@ def replace_attention(model_type: str, method: str):
     elif model_type == "qwen2":
         transformers.models.qwen2.modeling_qwen2.Qwen2FlashAttention2.forward = qwen2_forward_function_map[method]
     elif model_type == "internlm":
-        transformers_modules.internlm2_5_7b_chat_1m.modeling_internlm2.InternLM2FlashAttention2.forward = internlm_forward_function_map[method]
+        sys.path.append('/root/.cache/huggingface/modules')
+        import transformers_modules.internlm2_5_7b_chat_1m.modeling_internlm2 as internlm_modeling
+        internlm_modeling.InternLM2FlashAttention2.forward = internlm_forward_function_map[method]
     else:
         raise ValueError(f"Unsupported model type: {model_type}")
         
@@ -58,7 +58,8 @@ def replace_attention(model_type: str, method: str):
         transformers.models.llama.modeling_llama.LlamaForCausalLM.prepare_inputs_for_generation = prepare_inputs_for_generation_llama
         transformers.models.mistral.modeling_mistral.MistralForCausalLM.prepare_inputs_for_generation = prepare_inputs_for_generation_mistral
         transformers.models.qwen2.modeling_qwen2.Qwen2ForCausalLM.prepare_inputs_for_generation = prepare_inputs_for_generation_qwen2
-        transformers_modules.internlm2_5_7b_chat_1m.modeling_internlm2.InternLM2ForCausalLM.prepare_inputs_for_generation = prepare_inputs_for_generation_internlm
+        if model_type == "internlm":
+            internlm_modeling.InternLM2ForCausalLM.prepare_inputs_for_generation = prepare_inputs_for_generation_internlm
 
     
 def check_version():
