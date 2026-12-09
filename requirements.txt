@@ -24,16 +24,16 @@ sentencepiece==0.2.0
 # ---- 评测指标 ----
 # eval.py / metrics.py 依赖; jieba、rouge、fuzzywuzzy 已改为函数内延迟导入,
 # 但完整跑全部 LongBench 任务仍需要它们。
-#jieba==0.42.1
-#rouge==1.0.1
-#six==1.16.0
-#fuzzywuzzy==0.18.0
+jieba==0.42.1
+rouge==1.0.1
+six==1.16.0
+fuzzywuzzy==0.18.0
 # fuzzywuzzy 检测到 Levenshtein 时会走 C 实现, 否则退化为 difflib,
 # 两者算出的 lcc / repobench-p 分数不同。要复现论文数值必须安装。
-#Levenshtein==0.25.1
+Levenshtein==0.25.1
 
 # ---- 绘图 (compare.py --plot) ----
-#matplotlib==3.8.4
+matplotlib==3.8.4
 
 # ---- 可选 ----
 # 仅 download_qwen2_model.py 需要, 从 ModelScope 拉取权重时才装
@@ -48,8 +48,7 @@ sentencepiece==0.2.0
 #   python -c "import torch; print(torch.__version__, torch.version.cuda, torch._C._GLIBCXX_USE_CXX11_ABI)"
 #
 # 方案 A: 预编译 wheel (cp312 + torch2.3, cu12 通用版)
-#   pip install https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.0.post2/\
-# flash_attn-2.7.0.post2+cu12torch2.3cxx11abiFALSE-cp312-cp312-linux_x86_64.whl
+#   pip install https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.0.post2/\flash_attn-2.7.0.post2+cu12torch2.3cxx11abiFALSE-cp312-cp312-linux_x86_64.whl
 #   若上面的 abiFALSE 报 undefined symbol, 换成 ...cxx11abiTRUE... 那个文件。
 #
 # 方案 B: 源码编译 (wheel 与驱动不匹配时用, 需 nvcc, 约 30-90 分钟)

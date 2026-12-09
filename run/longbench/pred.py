@@ -14,9 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from kv_compression.token_drop.monkeypatch import replace_attention
 from perf import (PerfCollector, atomic_jsonl, benchmark_tokens, clear_request_state,
                   continuation_tokens, token_digest, write_manifest)
-datasets = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", \
-            "gov_report", "qmsum", "multi_news", "trec", "triviaqa", "samsum", \
-            "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
+# datasets = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", \
+#             "gov_report", "qmsum", "multi_news", "trec", "triviaqa", "samsum", \
+#             "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
+
+datasets = ["qasper"]
 
 dataset2maxlen = {
     "narrativeqa": 128,
@@ -231,7 +233,11 @@ def inference_preds(args):
 
 def _args(parser):
     parser.add_argument("--seed", type=int, default=42, help="")
-    parser.add_argument("--dataset_file", type=str, default="/DynamicKV/data/LongBench")
+    parser.add_argument(
+        "--dataset_file",
+        type=str,
+        default=str(Path(__file__).resolve().parents[2] / "data" / "LongBench"),
+    )
     parser.add_argument("--data_file", type=str, default="")
     parser.add_argument("--save_dir", type=str, default="/DynamicKV/results_test")
     parser.add_argument("--model_name", type=str, default=None, help="if specified, we will load the model to generate the predictions.")

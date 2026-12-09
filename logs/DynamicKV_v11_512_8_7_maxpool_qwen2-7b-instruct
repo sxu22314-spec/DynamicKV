@@ -1,0 +1,72 @@
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+--------------------
+Namespace(seed=42, dataset_file='/root/autodl-tmp/DynamicKV/data/LongBench', data_file='', save_dir='/root/autodl-tmp/DynamicKV/results', model_name=None, model_path='/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct', use_fast_tokenizer=True, max_num_examples=5, sample_method='topk', max_new_tokens=None, eval_batch_size=1, use_cache=True, attn_implementation='flash_attention_2', method='DynamicKV_v11', max_capacity_prompts=512, window_size=8, max_capacity_prompts_ratio=-1, use_chat_format=False, kernel_sizes=7, pooling='maxpool', radio_max=5.0, datasets=None, profile_perf=False, perf_only=False, perf_decode_steps=128, perf_repeats=1, perf_warmups=1, perf_fixed_lengths=[], perf_max_examples=None, perf_diagnostics=False)
+--------------------
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:01<00:03,  1.11s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:02<00:02,  1.03s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.08it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.19it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.11it/s]
+Using method: dynamickv_v11!!!
+Replacing attention forward: qwen2!!!
+Working on max_capacity_prompts 512 dataset qasper - 0/1
+Loading data...
+Current model qwen2-7b-instruct	max len 31500
+Max Length is 14660
+Finish loading model and tokenizer
+  0%|          | 0/5 [00:00<?, ?it/s]/root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:520: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+/root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:537: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
+  warnings.warn(
+ 20%|██        | 1/5 [00:01<00:06,  1.55s/it] 40%|████      | 2/5 [00:03<00:05,  1.93s/it] 60%|██████    | 3/5 [00:05<00:03,  1.64s/it] 80%|████████  | 4/5 [00:06<00:01,  1.42s/it]100%|██████████| 5/5 [00:07<00:00,  1.49s/it]100%|██████████| 5/5 [00:07<00:00,  1.54s/it]
+DynamicKV max capacity prompt: 512                     window size: 8                     base: 504 radio_max: 5.0
+mid_budget_length_fix:  [3631, 3043, 4875, 2563]
+mid_budget_length_fix:  [2439, 2237, 3494, 1862, 1020, 1290, 616, 1154]
+mid_budget_length_fix:  [1655, 1531, 2395, 1273, 695, 892, 420, 796, 953, 1554, 684, 1264]
+mid_budget_length_fix:  [1190, 1077, 1706, 898, 493, 628, 303, 555, 684, 1094, 482, 898, 903, 1077, 1358, 766]
+mid_budget_length_fix:  [994, 916, 1427, 758, 415, 528, 252, 472, 567, 921, 404, 753, 758, 910, 1135, 646, 640, 556, 427, 633]
+mid_budget_length_fix:  [833, 777, 1205, 636, 349, 450, 208, 399, 478, 782, 343, 630, 636, 771, 951, 546, 540, 467, 360, 523, 444, 495, 658, 631]
+first number of _: 8.0
+last number of _: 0.003814697265625
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [704, 642, 1008, 535, 292, 371, 174, 332, 399, 653, 287, 535, 535, 636, 799, 450, 456, 394, 304, 439, 371, 416, 552, 518, 360, 439, 676, 835]
+DynamicKV max capacity prompt: 512                     window size: 8                     base: 504 radio_max: 5.0
+mid_budget_length_fix:  [3178, 2780, 5348, 2806]
+mid_budget_length_fix:  [2148, 2153, 3903, 2058, 903, 1054, 583, 1310]
+mid_budget_length_fix:  [1481, 1515, 2732, 1458, 634, 746, 415, 931, 942, 1565, 606, 1087]
+mid_budget_length_fix:  [1084, 1095, 1978, 1050, 460, 539, 303, 668, 680, 1124, 438, 792, 938, 972, 1202, 789]
+mid_budget_length_fix:  [882, 899, 1624, 871, 376, 444, 247, 550, 556, 933, 359, 646, 770, 792, 983, 635, 736, 579, 511, 719]
+mid_budget_length_fix:  [736, 753, 1361, 725, 314, 371, 202, 461, 466, 781, 303, 539, 641, 663, 826, 534, 618, 483, 433, 596, 478, 579, 635, 614]
+first number of _: 8.0
+last number of _: 0.0038299560546875
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [630, 641, 1159, 618, 264, 315, 174, 393, 393, 663, 258, 461, 545, 568, 703, 455, 528, 410, 365, 506, 405, 495, 540, 512, 365, 399, 557, 790]
+DynamicKV max capacity prompt: 512                     window size: 8                     base: 504 radio_max: 5.0
+mid_budget_length_fix:  [3839, 3149, 4674, 2450]
+mid_budget_length_fix:  [2556, 2410, 3414, 1782, 897, 1334, 599, 1120]
+mid_budget_length_fix:  [1802, 1746, 2476, 1291, 645, 977, 432, 825, 982, 1443, 544, 949]
+mid_budget_length_fix:  [1343, 1292, 1837, 955, 477, 719, 320, 606, 730, 1067, 404, 696, 837, 1039, 1146, 644]
+mid_budget_length_fix:  [1124, 1095, 1539, 809, 410, 612, 269, 522, 606, 904, 337, 584, 708, 871, 949, 533, 629, 500, 427, 684]
+mid_budget_length_fix:  [973, 956, 1339, 703, 360, 534, 230, 455, 529, 782, 292, 506, 613, 754, 810, 461, 540, 427, 365, 579, 427, 416, 534, 527]
+first number of _: 8.0
+last number of _: 0.0030364990234375
+需要增加的数量： tensor(13, device='cuda:0')
+mid_budget_length_fix:  [817, 805, 1127, 597, 304, 450, 191, 383, 445, 665, 247, 428, 512, 636, 687, 388, 456, 360, 309, 490, 366, 349, 450, 433, 293, 450, 676, 798]
+DynamicKV max capacity prompt: 512                     window size: 8                     base: 504 radio_max: 5.0
+mid_budget_length_fix:  [3200, 3076, 5324, 2512]
+mid_budget_length_fix:  [2124, 2315, 3689, 1872, 852, 1244, 678, 1338]
+mid_budget_length_fix:  [1470, 1622, 2576, 1319, 606, 875, 477, 943, 943, 1582, 611, 1088]
+mid_budget_length_fix:  [1072, 1173, 1869, 949, 432, 628, 342, 673, 690, 1145, 438, 797, 915, 1055, 1190, 744]
+mid_budget_length_fix:  [960, 988, 1561, 803, 370, 533, 292, 578, 573, 966, 370, 662, 769, 887, 988, 617, 584, 483, 488, 640]
+mid_budget_length_fix:  [804, 844, 1327, 680, 315, 461, 247, 489, 489, 821, 315, 557, 647, 748, 827, 523, 489, 405, 410, 534, 427, 590, 602, 561]
+first number of _: 8.0
+last number of _: 0.003692626953125
+需要增加的数量： tensor(16, device='cuda:0')
+mid_budget_length_fix:  [687, 715, 1132, 580, 270, 388, 208, 416, 416, 698, 264, 473, 552, 636, 704, 445, 416, 343, 349, 450, 366, 501, 512, 467, 354, 399, 585, 786]
+DynamicKV max capacity prompt: 512                     window size: 8                     base: 504 radio_max: 5.0
+mid_budget_length_fix:  [3767, 2915, 5051, 2379]
+mid_budget_length_fix:  [2490, 2232, 3797, 1766, 947, 1149, 499, 1232]
+mid_budget_length_fix:  [1656, 1476, 2515, 1173, 623, 758, 331, 819, 1184, 1752, 707, 1118]
+mid_budget_length_fix:  [1219, 1067, 1815, 843, 443, 550, 241, 578, 859, 1275, 511, 809, 1056, 977, 1202, 667]
+mid_budget_length_fix:  [1005, 904, 1539, 719, 382, 466, 202, 505, 724, 1079, 438, 685, 893, 831, 1011, 556, 578, 522, 382, 691]
+mid_budget_length_fix:  [849, 770, 1305, 607, 326, 399, 168, 433, 613, 911, 371, 573, 753, 703, 849, 472, 483, 444, 320, 573, 393, 523, 613, 661]
+first number of _: 8.0
+last number of _: 0.0040283203125
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [721, 648, 1104, 512, 276, 332, 140, 360, 518, 772, 315, 484, 636, 591, 721, 400, 411, 377, 270, 484, 332, 445, 518, 552, 332, 428, 653, 780]
