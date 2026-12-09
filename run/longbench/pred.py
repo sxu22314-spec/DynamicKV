@@ -14,11 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from kv_compression.token_drop.monkeypatch import replace_attention
 from perf import (PerfCollector, atomic_jsonl, benchmark_tokens, clear_request_state,
                   continuation_tokens, token_digest, write_manifest)
-# datasets = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", \
-#             "gov_report", "qmsum", "multi_news", "trec", "triviaqa", "samsum", \
-#             "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
+datasets = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", \
+            "gov_report", "qmsum", "multi_news", "trec", "triviaqa", "samsum", \
+            "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
 
-datasets = ["qasper"]
 
 dataset2maxlen = {
     "narrativeqa": 128,

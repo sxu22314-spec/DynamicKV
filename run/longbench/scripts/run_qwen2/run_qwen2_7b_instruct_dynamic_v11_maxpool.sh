@@ -24,5 +24,6 @@ for mcp in "${mcps[@]}"; do
         --kernel_sizes "$KERNEL_SIZES" \
         --pooling "$POOLING" \
         --max_num_examples 5 \
+        --datasets "qasper" \
         > "$LOG_DIR/${METHOD}_${mcp}_${WINDOW_SIZE}_${KERNEL_SIZES}_${POOLING}_${MODEL_PATH##*/}" 2>&1
 done
