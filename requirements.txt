@@ -1,0 +1,63 @@
+# DynamicKV / LongBench 评测依赖
+# 目标环境: Ubuntu 22.04 + Python 3.12 + PyTorch 2.3.0 (cu121) + CUDA 12.1
+#
+# 说明:
+#   1. torch 由镜像提供, 此处仅作版本守卫 (2.3.0 匹配 2.3.0+cu121)。若不想让 pip 触碰
+#      torch, 注释掉下面这行即可。
+#   2. flash-attn 不在此文件中, 它需要与 torch/CUDA 精确匹配的预编译 wheel, 见文末注释。
+#   3. transformers 必须锁在 4.41.x: 本项目的 qwen2/llama 实现直接引用
+#      transformers.models.*.modeling_*.XxxFlashAttention2 类, 该类在 4.43+ 的
+#      attention 重构中被移除, 升级后会直接 ImportError。
+
+# ---- 基础运行时 ----
+torch==2.3.0
+transformers==4.41.2
+tokenizers==0.19.1
+huggingface_hub==0.23.4
+safetensors==0.4.3
+accelerate==0.30.1
+numpy==1.26.4
+tqdm==4.66.4
+einops==0.8.0
+sentencepiece==0.2.0
+
+# ---- 评测指标 ----
+# eval.py / metrics.py 依赖; jieba、rouge、fuzzywuzzy 已改为函数内延迟导入,
+# 但完整跑全部 LongBench 任务仍需要它们。
+#jieba==0.42.1
+#rouge==1.0.1
+#six==1.16.0
+#fuzzywuzzy==0.18.0
+# fuzzywuzzy 检测到 Levenshtein 时会走 C 实现, 否则退化为 difflib,
+# 两者算出的 lcc / repobench-p 分数不同。要复现论文数值必须安装。
+#Levenshtein==0.25.1
+
+# ---- 绘图 (compare.py --plot) ----
+#matplotlib==3.8.4
+
+# ---- 可选 ----
+# 仅 download_qwen2_model.py 需要, 从 ModelScope 拉取权重时才装
+# modelscope==1.15.0
+# flash-attn 源码编译时需要
+# ninja==1.11.1.1
+# packaging==24.0
+
+# ============================================================================
+# flash-attn 单独安装 (不要写进 requirements.txt 一起装, 否则会触发数十分钟源码编译)
+#
+#   python -c "import torch; print(torch.__version__, torch.version.cuda, torch._C._GLIBCXX_USE_CXX11_ABI)"
+#
+# 方案 A: 预编译 wheel (cp312 + torch2.3, cu12 通用版)
+#   pip install https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.0.post2/\
+# flash_attn-2.7.0.post2+cu12torch2.3cxx11abiFALSE-cp312-cp312-linux_x86_64.whl
+#   若上面的 abiFALSE 报 undefined symbol, 换成 ...cxx11abiTRUE... 那个文件。
+#
+# 方案 B: 源码编译 (wheel 与驱动不匹配时用, 需 nvcc, 约 30-90 分钟)
+#   pip install ninja packaging
+#   pip install flash-attn==2.5.8 --no-build-isolation
+#
+# 方案 C: 只跑 fullkv 基线时可完全跳过 flash-attn
+#   python run/longbench/pred.py ... --method fullkv --attn_implementation sdpa
+#   注意: 压缩类方法 (dynamickv_v11 等) 通过 monkeypatch 替换的是
+#   XxxFlashAttention2.forward, 必须走 flash_attention_2, 无法用 sdpa 替代。
+# ============================================================================
