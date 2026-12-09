@@ -126,8 +126,13 @@ class DynamicKVClusterV11():
             print(f"Attention!!! The min number of budget_length_fix is {min(budget_length_fix)}")
         trace = selection_trace()
         for layer, (k_cache, v_cache, fix_length) in enumerate(zip(budget_k_cache, budget_v_cache, budget_length_fix)):
-            if fix_length > gather_attn.shape[3]:
-                fix_length = gather_attn.shape[3]
+            # The cached tensor ends with the mandatory recent window, so only the
+            # prefix before it may be cropped. Clamp explicitly: an oversized
+            # fix_length used to slice into the window and duplicate those tokens
+            # when k_cur was appended again.
+            max_prefix = max(k_cache.size(-2) - self.window_size, 0)
+            if fix_length > max_prefix:
+                fix_length = max_prefix
             if trace is not None:
                 trace.crop_v11_prefix(layer, fix_length)
             k_cache_f = k_cache[:,:,:fix_length,:]
