@@ -23,8 +23,8 @@ for mcp in "${mcps[@]}"; do
         --window_size "$WINDOW_SIZE" \
         --kernel_sizes "$KERNEL_SIZES" \
         --pooling "$POOLING" \
-        --max_num_examples 50 \
-        --datasets "qasper" "hotpotqa" "multi_news" "passage_retrieval_en" \
+        --max_num_examples 5 \
+        --datasets "qasper" \
         --method "fullkv"  \
         --profile_perf --perf_repeats 3 --perf_diagnostics \
         --perf_warmups 0 \

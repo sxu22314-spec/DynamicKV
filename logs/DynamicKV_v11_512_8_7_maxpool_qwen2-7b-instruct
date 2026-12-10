@@ -1,18 +1,15 @@
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 --------------------
-Namespace(seed=42, dataset_file='/root/autodl-tmp/DynamicKV/data/LongBench', data_file='', save_dir='/root/autodl-tmp/DynamicKV/results', model_name=None, model_path='/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct', use_fast_tokenizer=True, max_num_examples=50, sample_method='topk', max_new_tokens=None, eval_batch_size=1, use_cache=True, attn_implementation='flash_attention_2', method='fullkv', max_capacity_prompts=512, window_size=8, max_capacity_prompts_ratio=-1, use_chat_format=False, kernel_sizes=7, pooling='maxpool', radio_max=5.0, datasets=['qasper', 'hotpotqa', 'multi_news', 'passage_retrieval_en'], profile_perf=True, perf_only=False, perf_decode_steps=128, perf_repeats=3, perf_warmups=0, perf_fixed_lengths=[], perf_max_examples=None, perf_diagnostics=True)
+Namespace(seed=42, dataset_file='/root/autodl-tmp/DynamicKV/data/LongBench', data_file='', save_dir='/root/autodl-tmp/DynamicKV/results', model_name=None, model_path='/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct', use_fast_tokenizer=True, max_num_examples=5, sample_method='topk', max_new_tokens=None, eval_batch_size=1, use_cache=True, attn_implementation='flash_attention_2', method='fullkv', max_capacity_prompts=512, window_size=8, max_capacity_prompts_ratio=-1, use_chat_format=False, kernel_sizes=7, pooling='maxpool', radio_max=5.0, datasets=['qasper'], profile_perf=True, perf_only=False, perf_decode_steps=128, perf_repeats=3, perf_warmups=0, perf_fixed_lengths=[], perf_max_examples=None, perf_diagnostics=True)
 --------------------
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.24it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.20it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.16it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.20it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.20it/s]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:01<00:03,  1.30s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:02<00:02,  1.16s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:03<00:01,  1.08s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:04<00:00,  1.01s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:04<00:00,  1.06s/it]
 Working on max_capacity_prompts 512 dataset qasper - 0/16
 Loading data...
 Current model qwen2-7b-instruct	max len 31500
 Max Length is 14660
 Finish loading model and tokenizer
-Traceback (most recent call last):
-  File "/root/autodl-tmp/DynamicKV/run/longbench/pred.py", line 343, in <module>
-    inference_preds(args)
-  File "/root/autodl-tmp/DynamicKV/run/longbench/pred.py", line 179, in inference_preds
-    write_manifest(run_dir / "run_manifest.json", args, model, args.model_path)
-  File "/root/autodl-tmp/DynamicKV/run/longbench/perf.py", line 252, in write_manifest
-    raise ValueError(f"Performance run configuration changed. Use a different --save_dir for {path.parent}")
-ValueError: Performance run configuration changed. Use a different --save_dir for /root/autodl-tmp/DynamicKV/results/qwen2-7b-instruct_fullkv_512_8_7_maxpool
+  0%|          | 0/5 [00:00<?, ?it/s]/root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:520: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+/root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:537: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
+  warnings.warn(
+ 20%|██        | 1/5 [00:17<01:09, 17.25s/it] 40%|████      | 2/5 [00:34<00:51, 17.23s/it] 60%|██████    | 3/5 [00:51<00:34, 17.14s/it] 80%|████████  | 4/5 [01:06<00:16, 16.48s/it]100%|██████████| 5/5 [01:25<00:00, 17.11s/it]100%|██████████| 5/5 [01:25<00:00, 17.04s/it]
