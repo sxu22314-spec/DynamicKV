@@ -1,0 +1,18 @@
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+--------------------
+Namespace(seed=42, dataset_file='/root/autodl-tmp/DynamicKV/data/LongBench', data_file='', save_dir='/root/autodl-tmp/DynamicKV/results', model_name=None, model_path='/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct', use_fast_tokenizer=True, max_num_examples=50, sample_method='topk', max_new_tokens=None, eval_batch_size=1, use_cache=True, attn_implementation='flash_attention_2', method='fullkv', max_capacity_prompts=1024, window_size=8, max_capacity_prompts_ratio=-1, use_chat_format=False, kernel_sizes=7, pooling='maxpool', radio_max=5.0, datasets=['qasper', 'hotpotqa', 'multi_news', 'passage_retrieval_en'], profile_perf=True, perf_only=False, perf_decode_steps=128, perf_repeats=3, perf_warmups=0, perf_fixed_lengths=[], perf_max_examples=None, perf_diagnostics=True)
+--------------------
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.22it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.19it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.17it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.21it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.20it/s]
+Working on max_capacity_prompts 1024 dataset qasper - 0/16
+Loading data...
+Current model qwen2-7b-instruct	max len 31500
+Max Length is 14660
+Finish loading model and tokenizer
+Traceback (most recent call last):
+  File "/root/autodl-tmp/DynamicKV/run/longbench/pred.py", line 343, in <module>
+    inference_preds(args)
+  File "/root/autodl-tmp/DynamicKV/run/longbench/pred.py", line 179, in inference_preds
+    write_manifest(run_dir / "run_manifest.json", args, model, args.model_path)
+  File "/root/autodl-tmp/DynamicKV/run/longbench/perf.py", line 252, in write_manifest
+    raise ValueError(f"Performance run configuration changed. Use a different --save_dir for {path.parent}")
+ValueError: Performance run configuration changed. Use a different --save_dir for /root/autodl-tmp/DynamicKV/results/qwen2-7b-instruct_fullkv_1024_8_7_maxpool

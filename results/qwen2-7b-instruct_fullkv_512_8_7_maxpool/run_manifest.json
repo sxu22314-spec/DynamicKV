@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "model_name": "qwen2-7b-instruct",
+  "model_source": "/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct",
+  "model_revision": null,
+  "method": "fullkv",
+  "capacity": 512,
+  "capacity_ratio": -1,
+  "window_size": 8,
+  "kernel_size": 7,
+  "pooling": "maxpool",
+  "radio_max": 5.0,
+  "decode_steps": 128,
+  "warmups_per_length": 1,
+  "repeats": 3,
+  "fixed_lengths": [],
+  "seed": 42,
+  "sample_method": "topk",
+  "max_num_examples": 50,
+  "perf_max_examples": null,
+  "perf_diagnostics": true,
+  "dataset_dir": "/root/autodl-tmp/DynamicKV/data/LongBench",
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "dtype": "torch.bfloat16",
+    "attn_implementation": "flash_attention_2",
+    "torch": "2.3.0+cu121",
+    "cuda": "12.1",
+    "transformers": "4.41.2",
+    "flash_attn": "2.7.0.post2"
+  }
+}
