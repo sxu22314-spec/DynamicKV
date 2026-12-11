@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from inspect import signature
@@ -13,18 +12,7 @@ from time import perf_counter
 
 import torch
 
-from kv_compression.token_drop.telemetry import trace_selection
-
-
-@dataclass
-class CacheLayer:
-    key: torch.Tensor
-    value: torch.Tensor
-    heads: int
-    logical_slots: int
-    metadata: tuple = ()
-    tail: tuple = ()
-    group_unique_positions: tuple | None = None
+from kv_compression.token_drop.telemetry import CacheLayer, trace_selection
 
 
 def cache_layers(cache):

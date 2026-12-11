@@ -1,6 +1,6 @@
 
 import torch
-from ..telemetry import selection_trace
+from ..telemetry import crop_v11_positions, selection_trace, v11_candidate_positions
 import torch.nn.functional as F
 import torch.nn as nn
 import math
@@ -34,7 +34,7 @@ class DynamicKVClusterV11():
                   key_states, 
                   query_states, 
                   value_states, 
-                  attention_mask):
+                  attention_mask, *, positions=None):
         
         bsz, num_heads, q_len, head_dim = query_states.shape
         if self.layer_idx == 0: 
@@ -58,6 +58,8 @@ class DynamicKVClusterV11():
             elif self.pooling == 'maxpool': attn_cache = F.max_pool1d(attn_weights_sum, kernel_size = self.kernel_size, padding=self.kernel_size//2, stride=1)
             else: raise ValueError('Pooling method not supported')
             indices = attn_cache.topk(self.budget_size, dim=-1).indices
+            if positions is not None:
+                positions.append(v11_candidate_positions(indices, q_len - self.window_size, self.window_size))
             trace = selection_trace()
             if trace is not None:
                 trace.record_v11_candidate(self.layer_idx, attn_cache, indices, self.window_size)
@@ -81,7 +83,7 @@ class DynamicKVClusterV11():
                                 budget_k_cache, 
                                 budget_v_cache, 
                                 total_gather_indices,
-                                advance_attn_cache):
+                                advance_attn_cache, *, positions=None):
         bz, head_num, kv_len, head_dim = budget_k_cache[0].shape
         budget_length_per_layer = [k.size(-2)-self.window_size for k in budget_k_cache]
 
@@ -103,11 +105,15 @@ class DynamicKVClusterV11():
             print("需要增加的数量：",need_add)
             counts[-1] += need_add
 
+        if positions is not None and torch.sum(counts).item() == 0:
+            return budget_k_cache, budget_v_cache, []
         norm_minv_per_layer = [t/torch.sum(counts).item() for t in counts]
 
         budget_length_fix = [int((self.budget_size * t).item()) for t in norm_minv_per_layer]
         need_fill_kv = self.base* self.num_hidden_layers
         ss_radio = sum([int((self.budget_size * t).item()) for t in norm_minv_per_layer]) / need_fill_kv
+        if positions is not None and ss_radio == 0:
+            return budget_k_cache, budget_v_cache, []
         budget_length_fix = [int(k // ss_radio) for k in budget_length_fix]
         if sum(budget_length_fix) != need_fill_kv:
             try:
@@ -135,6 +141,8 @@ class DynamicKVClusterV11():
                 fix_length = max_prefix
             if trace is not None:
                 trace.crop_v11_prefix(layer, fix_length)
+            if positions is not None:
+                positions[layer] = crop_v11_positions(positions[layer], fix_length, self.window_size)
             k_cache_f = k_cache[:,:,:fix_length,:]
             v_cache_f = v_cache[:,:,:fix_length,:]
             k_cur = k_cache[:, :, -self.window_size:, :]
@@ -148,7 +156,7 @@ class DynamicKVClusterV11():
 
 
 
-def init_dynamickv_V11(self, num_hidden_layers):
+def make_dynamickv_V11(self, num_hidden_layers):
     if not hasattr(self, "kv_cluster"):
         if not hasattr(self.config, 'window_size'):
             self.config.window_size = 8
@@ -162,7 +170,7 @@ def init_dynamickv_V11(self, num_hidden_layers):
             self.config.radio_max = 10
     
     
-    self.kv_cluster = DynamicKVClusterV11(
+    return DynamicKVClusterV11(
         num_hidden_layers = num_hidden_layers,
         layer_idx = self.layer_idx,
         window_size = self.config.window_size, 
@@ -171,3 +179,7 @@ def init_dynamickv_V11(self, num_hidden_layers):
         pooling = self.config.pooling,
         radio_max=self.config.radio_max
         )
+
+
+def init_dynamickv_V11(self, num_hidden_layers):
+    self.kv_cluster = make_dynamickv_V11(self, num_hidden_layers)

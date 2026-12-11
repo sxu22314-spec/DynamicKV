@@ -271,6 +271,9 @@ def _args(parser):
     parser.add_argument("--perf_diagnostics", action="store_true", help="Trace selection in an extra untimed prefill")
     args = parser.parse_args()
     args.profile_perf = args.profile_perf or args.perf_only
+    if args.method.lower() == "dynamickv_v11_2a":
+        if args.attn_implementation != "flash_attention_2" or args.eval_batch_size != 1 or not args.use_cache:
+            parser.error("DynamicKV V11 2A requires FlashAttention 2, batch size 1 and KV caching")
     if args.profile_perf:
         if args.eval_batch_size != 1 or not args.use_cache:
             parser.error("Performance profiling requires batch size 1 and KV caching")
@@ -305,6 +308,10 @@ if __name__ == "__main__":
         padding_side="left",
         trust_remote_code=True
     )
+    exact_dedup = args.method.lower() == "dynamickv_v11_2a"
+    if exact_dedup:
+        # Accelerate can bind model forwards while dispatching pretrained weights.
+        replace_attention(model_type="qwen2", method=args.method)
     model = AutoModelForCausalLM.from_pretrained(
         args.model_path,
         torch_dtype="auto",
@@ -319,7 +326,10 @@ if __name__ == "__main__":
     if args.profile_perf and (model.device.type != "cuda" or any(p.device != model.device for p in model.parameters())):
         parser.error("Performance profiling requires the model on a single CUDA device")
     
-    if "llama" in args.model_name:
+    if exact_dedup:
+        if model.config.model_type != "qwen2":
+            parser.error("DynamicKV V11 2A requires a Qwen2 model")
+    elif "llama" in args.model_name:
         replace_attention(model_type="llama", method=args.method.lower())
     elif "mistral" in args.model_name:
         replace_attention(model_type="mistral", method=args.method.lower())

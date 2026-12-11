@@ -19,7 +19,8 @@ from transformers.utils import (
     logging,
     replace_return_docstrings,
 )
-from ..methods.dynamic_v11 import init_dynamickv_V11
+from ..methods.dynamic_v11 import init_dynamickv_V11, make_dynamickv_V11
+from .dynamickv_v11_2a import DynamicKVV11ExactCache
 logger = logging.get_logger(__name__)
 
 budget_indices = []
@@ -29,6 +30,7 @@ budget_kv_cur_arrange = []
 advance_attn_cache = []
 total_gather_indices = []
 
+_flash_supports_window_size = False
 if is_flash_attn_2_available():
     from flash_attn import flash_attn_func, flash_attn_varlen_func
     from flash_attn.bert_padding import index_first_axis, pad_input, unpad_input  # noqa
@@ -49,7 +51,12 @@ def qwen2_flash_attn2_forward_DynamicKV_V11(
         # position_embeddings: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,  # will become mandatory in v4.45
     ) -> Tuple[torch.Tensor, Optional[torch.Tensor], Optional[Tuple[torch.Tensor]]]:
     
-    init_dynamickv_V11(self, num_hidden_layers=self.config.num_hidden_layers)
+    exact_cache = isinstance(past_key_value, DynamicKVV11ExactCache)
+    if exact_cache:
+        if attention_mask is not None:
+            raise ValueError("DynamicKV V11 2A requires unpadded input")
+    else:
+        init_dynamickv_V11(self, num_hidden_layers=self.config.num_hidden_layers)
     global budget_k_cache
     global budget_v_cache
     global budget_indices
@@ -77,7 +84,9 @@ def qwen2_flash_attn2_forward_DynamicKV_V11(
                 "for auto-regressive decoding with k/v caching, please make sure to initialize the attention class "
                 "with a layer index."
             )
-        if hasattr(self, "kv_seq_len"): 
+        if exact_cache:
+            kv_seq_len += past_key_value.get_seq_length(self.layer_idx)
+        elif hasattr(self, "kv_seq_len"):
             if self.kv_seq_len != 0:
                 kv_seq_len += self.kv_seq_len
             else:
@@ -105,11 +114,16 @@ def qwen2_flash_attn2_forward_DynamicKV_V11(
         )
         
         
-    key_states = repeat_kv(key_states, self.num_key_value_groups)
-    value_states = repeat_kv(value_states, self.num_key_value_groups)
-    dropout_rate = self.attention_dropout if self.training else 0.0
+    if exact_cache and past_key_value.get_seq_length(self.layer_idx):
+        key_states, value_states = past_key_value.update(key_states, value_states, self.layer_idx)
+    else:
+        key_states = repeat_kv(key_states, self.num_key_value_groups)
+        value_states = repeat_kv(value_states, self.num_key_value_groups)
+        if exact_cache:
+            cluster = make_dynamickv_V11(self, self.config.num_hidden_layers)
+            past_key_value.prefill_layer(cluster, key_states, query_states, value_states, self.num_key_value_groups)
     
-    if past_key_value is not None:
+    if past_key_value is not None and not exact_cache:
         cache_has_contents = past_key_value.get_seq_length(self.layer_idx) > 0
         if (
             getattr(self.config, "sliding_window", None) is not None

@@ -1,9 +1,32 @@
+from __future__ import annotations
+
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 from itertools import combinations
 from statistics import mean
 
 import torch
+
+
+@dataclass
+class CacheLayer:
+    key: torch.Tensor
+    value: torch.Tensor
+    heads: int
+    logical_slots: int
+    metadata: tuple = ()
+    tail: tuple = ()
+    group_unique_positions: tuple | None = None
+
+
+def v11_candidate_positions(history, history_length, window):
+    recent = torch.arange(history_length, history_length + window, device=history.device)
+    return torch.cat((history, recent.expand(*history.shape[:-1], window)), dim=-1)
+
+
+def crop_v11_positions(positions, length, window):
+    return torch.cat((positions[..., :length], positions[..., -window:]), dim=-1)
 
 
 _selection_trace = ContextVar("dynamic_kv_selection_trace", default=None)
@@ -36,14 +59,12 @@ class SelectionTrace:
         self.layers[layer] = (scores, positions, window, reference_positions)
 
     def record_v11_candidate(self, layer, scores, history, window):
-        recent = torch.arange(scores.size(-1), scores.size(-1) + window, device=history.device)
-        recent = recent.expand(*history.shape[:-1], window)
-        self.record(layer, scores, torch.cat((history, recent), dim=-1), window)
+        positions = v11_candidate_positions(history, scores.size(-1), window)
+        self.record(layer, scores, positions, window)
 
     def crop_v11_prefix(self, layer, length):
         scores, positions, window, reference = self.layers[layer]
-        self.record(layer, scores, torch.cat((positions[..., :length], positions[..., -window:]), dim=-1),
-                    window, reference)
+        self.record(layer, scores, crop_v11_positions(positions, length, window), window, reference)
 
     def summarize(self):
         layers = []
