@@ -12,7 +12,7 @@
   "radio_max": 5.0,
   "decode_steps": 128,
   "warmups_per_length": 0,
-  "repeats": 3,
+  "repeats": 1,
   "fixed_lengths": [],
   "seed": 42,
   "sample_method": "topk",
