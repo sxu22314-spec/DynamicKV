@@ -139,6 +139,9 @@ def last_token_logits(model):
     head = model.lm_head
 
     class _LastTokenHead(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = head.weight
         def forward(self, hidden):
             return head(hidden[:, -1:, :])
 

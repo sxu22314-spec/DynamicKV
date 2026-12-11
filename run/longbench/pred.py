@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from kv_compression.token_drop.monkeypatch import replace_attention
 from perf import (PerfCollector, atomic_jsonl, benchmark_tokens, clear_request_state,
-                  continuation_tokens, token_digest, write_manifest)
+                  continuation_tokens, last_token_logits, token_digest, write_manifest)
 datasets = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", \
             "gov_report", "qmsum", "multi_news", "trec", "triviaqa", "samsum", \
             "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
@@ -213,7 +213,8 @@ def inference_preds(args):
                 if task == "samsum":
                     generation["min_length"] = input_length + 1
                     generation["eos_token_id"] = [tokenizer.eos_token_id, tokenizer.encode("\n", add_special_tokens=False)[-1]]
-                output = model.generate(**tokenized, **generation)
+                with last_token_logits(model):
+                    output = model.generate(**tokenized, **generation)
                 generated_tokens = output.size(-1) - input_length
                 answers = tokenizer.batch_decode(output[:, input_length:], skip_special_tokens=True)
                 del output
