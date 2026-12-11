@@ -133,6 +133,21 @@ def phase_memory(device, start_bytes):
             "peak_increment_bytes": peak_bytes - start_bytes}
 
 
+@contextmanager
+def last_token_logits(model):
+    """Prefill 只需要最后一个 token 的 logits，跳过全量 vocab 投影。"""
+    head = model.lm_head
+
+    class _LastTokenHead(torch.nn.Module):
+        def forward(self, hidden):
+            return head(hidden[:, -1:, :])
+
+    model.lm_head = _LastTokenHead()
+    try:
+        yield
+    finally:
+        model.lm_head = head
+
 class PerfCollector:
     def __init__(self, model, decode_steps=128):
         self.model = model
@@ -151,7 +166,8 @@ class PerfCollector:
         length = ids.size(-1)
         positions = torch.arange(length + self.decode_steps, device=device)
         start, prefill_start_bytes = start_phase(device)
-        first = self.forward(ids, positions[:length])
+        with last_token_logits(self.model):  
+            first = self.forward(ids, positions[:length])
         synchronize(device)
         prefill_ms = (perf_counter() - start) * 1000
         first_token = first.logits[:, -1, :].argmax(dim=-1)
@@ -190,7 +206,7 @@ class PerfCollector:
         if not heads or not kv_heads or heads % kv_heads:
             return []
         clear_request_state(self.model)
-        with trace_selection(heads // kv_heads) as trace:
+        with trace_selection(heads // kv_heads) as trace, last_token_logits(self.model):
             self.forward(ids, torch.arange(ids.size(-1), device=ids.device))
         return trace.summarize()
 

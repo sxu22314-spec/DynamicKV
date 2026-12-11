@@ -223,6 +223,9 @@ def inference_preds(args):
                     predictions.write(json.dumps({"prompt": prompt, "pred": answer, **metadata}) + "\n")
 
             if perf_file is not None and (args.perf_max_examples is None or i < args.perf_max_examples):
+                if predictions is not None:
+                    torch.cuda.empty_cache()
+                    
                 for row in profile_sample(args, collector, tokenized.input_ids, batch[0]["_id"],
                                           generated_tokens, warmed_lengths):
                     perf_file.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
