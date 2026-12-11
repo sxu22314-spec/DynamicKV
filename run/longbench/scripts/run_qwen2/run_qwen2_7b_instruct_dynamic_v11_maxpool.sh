@@ -24,7 +24,7 @@ for mcp in "${mcps[@]}"; do
         --kernel_sizes "$KERNEL_SIZES" \
         --pooling "$POOLING" \
         --datasets "gov_report" \
-        --max_num_examples 15 \
+        --max_num_examples 20 \
         --profile_perf --perf_repeats 1 --perf_diagnostics \
         --perf_warmups 0 \
         > "$LOG_DIR/${METHOD}_${mcp}_${WINDOW_SIZE}_${KERNEL_SIZES}_${POOLING}_${MODEL_PATH##*/}" 2>&1

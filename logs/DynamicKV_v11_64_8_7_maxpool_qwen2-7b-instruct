@@ -1,8 +1,8 @@
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 --------------------
-Namespace(seed=42, dataset_file='/root/autodl-tmp/DynamicKV/data/LongBench', data_file='', save_dir='/root/autodl-tmp/DynamicKV/results', model_name=None, model_path='/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct', use_fast_tokenizer=True, max_num_examples=15, sample_method='topk', max_new_tokens=None, eval_batch_size=1, use_cache=True, attn_implementation='flash_attention_2', method='DynamicKV_v11', max_capacity_prompts=64, window_size=8, max_capacity_prompts_ratio=-1, use_chat_format=False, kernel_sizes=7, pooling='maxpool', radio_max=5.0, datasets=['gov_report'], profile_perf=True, perf_only=False, perf_decode_steps=128, perf_repeats=1, perf_warmups=0, perf_fixed_lengths=[], perf_max_examples=None, perf_diagnostics=True)
+Namespace(seed=42, dataset_file='/root/autodl-tmp/DynamicKV/data/LongBench', data_file='', save_dir='/root/autodl-tmp/DynamicKV/results', model_name=None, model_path='/root/autodl-tmp/DynamicKV/models/qwen2-7b-instruct', use_fast_tokenizer=True, max_num_examples=20, sample_method='topk', max_new_tokens=None, eval_batch_size=1, use_cache=True, attn_implementation='flash_attention_2', method='DynamicKV_v11', max_capacity_prompts=64, window_size=8, max_capacity_prompts_ratio=-1, use_chat_format=False, kernel_sizes=7, pooling='maxpool', radio_max=5.0, datasets=['gov_report'], profile_perf=True, perf_only=False, perf_decode_steps=128, perf_repeats=1, perf_warmups=0, perf_fixed_lengths=[], perf_max_examples=None, perf_diagnostics=True)
 --------------------
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.05it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.13it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.13it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.19it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.16it/s]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:02<00:08,  2.70s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:05<00:05,  2.52s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:07<00:02,  2.51s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:09<00:00,  2.42s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:09<00:00,  2.47s/it]
 Using method: dynamickv_v11!!!
 Replacing attention forward: qwen2!!!
 Working on max_capacity_prompts 64 dataset gov_report - 0/16
@@ -10,11 +10,11 @@ Loading data...
 Current model qwen2-7b-instruct	max len 31500
 Max Length is 40508
 Finish loading model and tokenizer
-  0%|          | 0/15 [00:00<?, ?it/s]/root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:520: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  0%|          | 0/20 [00:00<?, ?it/s]/root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:520: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
   warnings.warn(
 /root/miniconda3/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:537: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
   warnings.warn(
-  7%|▋         | 1/15 [00:18<04:22, 18.74s/it] 13%|█▎        | 2/15 [00:44<04:57, 22.87s/it] 20%|██        | 3/15 [01:00<03:57, 19.78s/it]DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+  5%|▌         | 1/20 [00:16<05:19, 16.81s/it] 10%|█         | 2/20 [00:40<06:16, 20.93s/it] 15%|█▌        | 3/20 [00:55<05:07, 18.10s/it]DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
 mid_budget_length_fix:  [588, 316, 350, 314]
 mid_budget_length_fix:  [380, 210, 244, 193, 136, 176, 119, 110]
 mid_budget_length_fix:  [228, 125, 136, 119, 85, 108, 74, 68, 125, 210, 102, 188]
@@ -116,7 +116,7 @@ mid_budget_length_fix:  [76, 41, 41, 41, 29, 23, 23, 23, 35, 53, 29, 47, 65, 82,
 DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
 mid_budget_length_fix:  [699, 332, 270, 267]
 mid_budget_length_fix:  [460, 244, 232, 198, 96, 124, 107, 107]
-mid_budget_length_fix:  27%|██▋       | 4/15 [01:19<03:35, 19.56s/it] 33%|███▎      | 5/15 [01:43<03:30, 21.03s/it] 40%|████      | 6/15 [02:05<03:12, 21.41s/it] [296, 153, 142, 125, 62, 79, 68, 68, 91, 199, 114, 171]
+mid_budget_length_fix:  20%|██        | 4/20 [01:12<04:46, 17.88s/it] 25%|██▌       | 5/20 [01:33<04:44, 18.97s/it] 30%|███       | 6/20 [01:54<04:35, 19.66s/it] [296, 153, 142, 125, 62, 79, 68, 68, 91, 199, 114, 171]
 mid_budget_length_fix:  [183, 91, 74, 74, 40, 51, 45, 45, 57, 114, 74, 103, 149, 183, 160, 125]
 mid_budget_length_fix:  [139, 69, 52, 52, 34, 40, 34, 34, 40, 87, 58, 81, 110, 139, 128, 87, 99, 69, 87, 129]
 mid_budget_length_fix:  [117, 52, 40, 40, 29, 29, 29, 29, 35, 76, 46, 64, 93, 117, 99, 70, 81, 58, 70, 93, 81, 76, 76, 68]
@@ -218,7 +218,7 @@ mid_budget_length_fix:  [374, 204, 340, 187, 124, 119, 107, 113]
 mid_budget_length_fix:  [250, 142, 233, 125, 85, 79, 74, 74, 114, 153, 85, 154]
 mid_budget_length_fix:  [166, 86, 143, 80, 57, 51, 51, 51, 80, 103, 57, 103, 132, 149, 143, 116]
 mid_budget_length_fix:  [121, 63, 104, 58, 46, 40, 34, 40, 58, 81, 46, 81, 98, 116, 110, 81, 92, 81, 87, 131]
- 47%|████▋     | 7/15 [02:18<02:29, 18.69s/it] 53%|█████▎    | 8/15 [02:46<02:31, 21.68s/it] 60%|██████    | 9/15 [02:59<01:53, 19.00s/it]mid_budget_length_fix:  [100, 53, 88, 47, 35, 29, 29, 29, 47, 65, 41, 65, 82, 94, 88, 65, 82, 65, 71, 100, 82, 71, 76, 64]
+ 35%|███▌      | 7/20 [02:06<03:43, 17.16s/it] 40%|████      | 8/20 [02:32<04:00, 20.03s/it] 45%|████▌     | 9/20 [02:45<03:13, 17.55s/it]mid_budget_length_fix:  [100, 53, 88, 47, 35, 29, 29, 29, 47, 65, 41, 65, 82, 94, 88, 65, 82, 65, 71, 100, 82, 71, 76, 64]
 first number of _: 7.96875
 last number of _: 0.033203125
 需要增加的数量： tensor(14, device='cuda:0')
@@ -321,8 +321,7 @@ mid_budget_length_fix:  [81, 46, 35, 40, 17, 29, 23, 23, 35, 58, 40, 64, 81, 99,
 first number of _: 7.53125
 last number of _: 0.028076171875
 需要增加的数量： tensor(14, device='cuda:0')
-mid_budget_length_fix:  67%|██████▋   | 10/15 [03:21<01:38, 19.66s/it] 67%|██████▋   | 10/15 [03:25<01:42, 20.51s/it]
- [64, 35, 29, 35, 17, 23, 17, 17, 29, 52, 35, 52, 70, 88, 93, 64, 82, 70, 64, 111, 70, 76, 58, 58, 41, 35, 76, 107]
+mid_budget_length_fix:  50%|█████     | 10/20 [03:04<03:02, 18.26s/it] 55%|█████▌    | 11/20 [03:27<02:57, 19.68s/it] 60%|██████    | 12/20 [03:49<02:43, 20.40s/it] [64, 35, 29, 35, 17, 23, 17, 17, 29, 52, 35, 52, 70, 88, 93, 64, 82, 70, 64, 111, 70, 76, 58, 58, 41, 35, 76, 107]
 DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
 mid_budget_length_fix:  [637, 332, 293, 306]
 mid_budget_length_fix:  [413, 249, 249, 237, 96, 118, 107, 99]
@@ -356,28 +355,323 @@ first number of _: 7.3125
 last number of _: 0.0250244140625
 需要增加的数量： tensor(14, device='cuda:0')
 mid_budget_length_fix:  [82, 47, 35, 41, 23, 29, 23, 17, 35, 53, 35, 47, 64, 88, 76, 47, 64, 64, 64, 117, 76, 64, 64, 53, 41, 41, 70, 108]
-Traceback (most recent call last):
-  File "/root/autodl-tmp/DynamicKV/run/longbench/pred.py", line 346, in <module>
-    inference_preds(args)
-  File "/root/autodl-tmp/DynamicKV/run/longbench/pred.py", line 216, in inference_preds
-    output = model.generate(**tokenized, **generation)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/miniconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/root/miniconda3/lib/python3.12/site-packages/transformers/generation/utils.py", line 1758, in generate
-    result = self._sample(
-             ^^^^^^^^^^^^^
-  File "/root/miniconda3/lib/python3.12/site-packages/transformers/generation/utils.py", line 2397, in _sample
-    outputs = self(
-              ^^^^^
-  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1532, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1541, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/miniconda3/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 1163, in forward
-    logits = logits.float()
-             ^^^^^^^^^^^^^^
-torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 11.03 GiB. GPU 
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [611, 350, 294, 313]
+mid_budget_length_fix:  [401, 237, 209, 203, 118, 164, 141, 95]
+mid_budget_length_fix:  [267, 159, 136, 136, 79, 102, 91, 57, 114, 165, 108, 154]
+mid_budget_length_fix:  [172, 97, 86, 86, 51, 63, 57, 40, 74, 103, 74, 97, 137, 178, 149, 104]
+mid_budget_length_fix:  [121, 69, 52, 58, 40, 46, 40, 29, 52, 75, 52, 69, 92, 127, 110, 69, 98, 92, 98, 179]
+mid_budget_length_fix:  [99, 52, 40, 46, 29, 35, 29, 23, 46, 58, 40, 52, 76, 99, 93, 58, 81, 76, 81, 140, 93, 76, 70, 76]
+first number of _: 7.3125
+last number of _: 0.0250244140625
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [82, 47, 35, 41, 23, 29, 23, 17, 35, 53, 35, 47, 64, 88, 76, 47, 64, 64, 64, 117, 76, 64, 64, 53, 41, 41, 70, 108]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [611, 350, 294, 313]
+mid_budget_length_fix:  [401, 237, 209, 203, 118, 164, 141, 95]
+mid_budget_length_fix:  [267, 159, 136, 136, 79, 102, 91, 57, 114, 165, 108, 154]
+mid_budget_length_fix:  [172, 97, 86, 86, 51, 63, 57, 40, 74, 103, 74, 97, 137, 178, 149, 104]
+mid_budget_length_fix:  [121, 69, 52, 58, 40, 46, 40, 29, 52, 75, 52, 69, 92, 127, 110, 69, 98, 92, 98, 179]
+mid_budget_length_fix:  [99, 52, 40, 46, 29, 35, 29, 23, 46, 58, 40, 52, 76, 99, 93, 58, 81, 76, 81, 140, 93, 76, 70, 76]
+first number of _: 7.3125
+last number of _: 0.0250244140625
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [82, 47, 35, 41, 23, 29, 23, 17, 35, 53, 35, 47, 64, 88, 76, 47, 64, 64, 64, 117, 76, 64, 64, 53, 41, 41, 70, 108]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [688, 338, 282, 260]
+mid_budget_length_fix:  [448, 238, 215, 176, 136, 136, 107, 112]
+mid_budget_length_fix:  [279, 153, 136, 114, 85, 91, 74, 68, 102, 182, 91, 193]
+mid_budget_length_fix:  [166, 74, 68, 63, 57, 51, 45, 45, 63, 114, 57, 114, 155, 201, 178, 117]
+mid_budget_length_fix:  [121, 52, 46, 40, 40, 40, 29, 34, 46, 81, 40, 81, 116, 145, 133, 75, 110, 87, 87, 165]
+mid_budget_length_fix:  [99, 46, 35, 29, 35, 29, 23, 29, 40, 64, 35, 70, 93, 117, 111, 58, 93, 76, 70, 128, 70, 70, 87, 61]
+first number of _: 7.6875
+last number of _: 0.028564453125
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [82, 35, 29, 23, 29, 23, 23, 23, 35, 52, 29, 52, 76, 99, 88, 52, 76, 64, 58, 111, 58, 58, 76, 46, 35, 46, 76, 114]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [688, 338, 282, 260]
+mid_budget_length_fix:  [448, 238, 215, 176, 136, 136, 107, 112]
+mid_budget_length_fix:  [279, 153, 136, 114, 85, 91, 74, 68, 102, 182, 91, 193]
+mid_budget_length_fix:  [166, 74, 68, 63, 57, 51, 45, 45, 63, 114, 57, 114, 155, 201, 178, 117]
+mid_budget_length_fix:  [121, 52, 46, 40, 40, 40, 29, 34, 46, 81, 40, 81, 116, 145, 133, 75, 110, 87, 87, 165]
+mid_budget_length_fix:  [99, 46, 35, 29, 35, 29, 23, 29, 40, 64, 35, 70, 93, 117, 111, 58, 93, 76, 70, 128, 70, 70, 87, 61]
+first number of _: 7.6875
+last number of _: 0.028564453125
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [82, 35, 29, 23, 29, 23, 23, 23, 35, 52, 29, 52, 76, 99, 88, 52, 76, 64, 58, 111, 58, 58, 76, 46, 35, 46, 76, 114]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [688, 338, 282, 260]
+mid_budget_length_fix:  [448, 238, 215, 176, 136, 136, 107, 112]
+mid_budget_length_fix:  [279, 153, 136, 114, 85, 91, 74, 68, 102, 182, 91, 193]
+mid_budget_length_fix:  [166, 74, 68, 63, 57, 51, 45, 45, 63, 114, 57, 114, 155, 201, 178, 117]
+mid_budget_length_fix:  [121, 52, 46, 40, 40, 40, 29, 34, 46, 81, 40, 81, 116, 145, 133, 75, 110, 87, 87, 165]
+mid_budget_length_fix:  [99, 46, 35, 29, 35, 29, 23, 29, 40, 64, 35, 70, 93, 117, 111, 58, 93, 76, 70, 128, 70, 70, 87, 61]
+first number of _: 7.6875
+last number of _: 0.028564453125
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [82, 35, 29, 23, 29, 23, 23, 23, 35, 52, 29, 52, 76, 99, 88, 52, 76, 64, 58, 111, 58, 58, 76, 46, 35, 46, 76, 114]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [622, 362, 271, 313]
+mid_budget_length_fix:  [401, 266, 203, 215, 147, 107, 118, 111]
+mid_budget_length_fix:  [263, 171, 125, 137, 91, 68, 80, 68, 131, 171, 80, 183]
+mid_budget_length_fix:  [131, 91, 68, 80, 57, 40, 45, 40, 80, 108, 51, 103, 160, 211, 188, 115]
+mid_budget_length_fix:  [92, 63, 46, 52, 46, 28, 34, 28, 57, 81, 34, 81, 115, 156, 138, 75, 115, 86, 81, 160]
+mid_budget_length_fix:  [76, 46, 35, 41, 35, 23, 29, 23, 46, 64, 29, 64, 88, 123, 111, 58, 93, 70, 64, 117, 76, 82, 99, 76]
+first number of _: 7.65625
+last number of _: 0.0289306640625
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [53, 35, 29, 29, 29, 17, 23, 17, 35, 53, 23, 47, 71, 95, 89, 47, 77, 53, 47, 95, 65, 65, 83, 53, 47, 59, 89, 143]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+ 65%|██████▌   | 13/20 [04:04<02:11, 18.80s/it] 70%|███████   | 14/20 [04:23<01:52, 18.83s/it] 75%|███████▌  | 15/20 [04:45<01:37, 19.58s/it]mid_budget_length_fix:  [622, 362, 271, 313]
+mid_budget_length_fix:  [401, 266, 203, 215, 147, 107, 118, 111]
+mid_budget_length_fix:  [263, 171, 125, 137, 91, 68, 80, 68, 131, 171, 80, 183]
+mid_budget_length_fix:  [131, 91, 68, 80, 57, 40, 45, 40, 80, 108, 51, 103, 160, 211, 188, 115]
+mid_budget_length_fix:  [92, 63, 46, 52, 46, 28, 34, 28, 57, 81, 34, 81, 115, 156, 138, 75, 115, 86, 81, 160]
+mid_budget_length_fix:  [76, 46, 35, 41, 35, 23, 29, 23, 46, 64, 29, 64, 88, 123, 111, 58, 93, 70, 64, 117, 76, 82, 99, 76]
+first number of _: 7.65625
+last number of _: 0.0289306640625
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [53, 35, 29, 29, 29, 17, 23, 17, 35, 53, 23, 47, 71, 95, 89, 47, 77, 53, 47, 95, 65, 65, 83, 53, 47, 59, 89, 143]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [622, 362, 271, 313]
+mid_budget_length_fix:  [401, 266, 203, 215, 147, 107, 118, 111]
+mid_budget_length_fix:  [263, 171, 125, 137, 91, 68, 80, 68, 131, 171, 80, 183]
+mid_budget_length_fix:  [131, 91, 68, 80, 57, 40, 45, 40, 80, 108, 51, 103, 160, 211, 188, 115]
+mid_budget_length_fix:  [92, 63, 46, 52, 46, 28, 34, 28, 57, 81, 34, 81, 115, 156, 138, 75, 115, 86, 81, 160]
+mid_budget_length_fix:  [76, 46, 35, 41, 35, 23, 29, 23, 46, 64, 29, 64, 88, 123, 111, 58, 93, 70, 64, 117, 76, 82, 99, 76]
+first number of _: 7.65625
+last number of _: 0.0289306640625
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [53, 35, 29, 29, 29, 17, 23, 17, 35, 53, 23, 47, 71, 95, 89, 47, 77, 53, 47, 95, 65, 65, 83, 53, 47, 59, 89, 143]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [626, 321, 338, 283]
+mid_budget_length_fix:  [396, 237, 260, 198, 130, 124, 113, 110]
+mid_budget_length_fix:  [257, 154, 171, 125, 80, 80, 74, 68, 108, 183, 80, 188]
+mid_budget_length_fix:  [167, 80, 92, 74, 51, 51, 46, 40, 69, 109, 51, 115, 155, 184, 155, 129]
+mid_budget_length_fix:  [115, 63, 63, 52, 40, 40, 34, 28, 57, 86, 40, 86, 121, 138, 121, 86, 104, 69, 81, 144]
+mid_budget_length_fix:  [87, 46, 52, 40, 29, 29, 29, 23, 46, 70, 29, 70, 99, 111, 93, 70, 81, 58, 70, 111, 81, 76, 93, 75]
+first number of _: 7.875
+last number of _: 0.031005859375
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [71, 35, 41, 29, 23, 23, 23, 17, 35, 53, 23, 59, 77, 95, 77, 59, 71, 47, 53, 89, 65, 59, 77, 53, 41, 53, 77, 143]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [626, 321, 338, 283]
+mid_budget_length_fix:  [396, 237, 260, 198, 130, 124, 113, 110]
+mid_budget_length_fix:  [257, 154, 171, 125, 80, 80, 74, 68, 108, 183, 80, 188]
+mid_budget_length_fix:  [167, 80, 92, 74, 51, 51, 46, 40, 69, 109, 51, 115, 155, 184, 155, 129]
+mid_budget_length_fix:  [115, 63, 63, 52, 40, 40, 34, 28, 57, 86, 40, 86, 121, 138, 121, 86, 104, 69, 81, 144]
+mid_budget_length_fix:  [87, 46, 52, 40, 29, 29, 29, 23, 46, 70, 29, 70, 99, 111, 93, 70, 81, 58, 70, 111, 81, 76, 93, 75]
+first number of _: 7.875
+last number of _: 0.031005859375
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [71, 35, 41, 29, 23, 23, 23, 17, 35, 53, 23, 59, 77, 95, 77, 59, 71, 47, 53, 89, 65, 59, 77, 53, 41, 53, 77, 143]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [626, 321, 338, 283]
+mid_budget_length_fix:  [396, 237, 260, 198, 130, 124, 113, 110]
+mid_budget_length_fix:  [257, 154, 171, 125, 80, 80, 74, 68, 108, 183, 80, 188]
+mid_budget_length_fix:  [167, 80, 92, 74, 51, 51, 46, 40, 69, 109, 51, 115, 155, 184, 155, 129]
+mid_budget_length_fix:  [115, 63, 63, 52, 40, 40, 34, 28, 57, 86, 40, 86, 121, 138, 121, 86, 104, 69, 81, 144]
+mid_budget_length_fix:  [87, 46, 52, 40, 29, 29, 29, 23, 46, 70, 29, 70, 99, 111, 93, 70, 81, 58, 70, 111, 81, 76, 93, 75]
+first number of _: 7.875
+last number of _: 0.031005859375
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [71, 35, 41, 29, 23, 23, 23, 17, 35, 53, 23, 59, 77, 95, 77, 59, 71, 47, 53, 89, 65, 59, 77, 53, 41, 53, 77, 143]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [642, 394, 242, 290]
+mid_budget_length_fix:  [409, 255, 198, 204, 119, 119, 142, 122]
+mid_budget_length_fix:  [274, 177, 137, 143, 80, 80, 97, 80, 91, 177, 85, 147]
+mid_budget_length_fix:  [160, 97, 57, 68, 45, 45, 51, 51, 57, 103, 51, 86, 155, 252, 178, 112]
+mid_budget_length_fix:  [109, 57, 40, 46, 34, 28, 40, 34, 40, 75, 40, 57, 109, 173, 127, 75, 121, 86, 92, 185]
+mid_budget_length_fix:  [87, 46, 29, 34, 29, 23, 29, 29, 34, 58, 29, 46, 81, 139, 104, 58, 93, 69, 69, 134, 87, 87, 99, 75]
+first number of _: 7.4375
+last number of _: 0.02734375
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [71, 35, 17, 29, 23, 17, 23, 23, 23, 47, 23, 41, 65, 112, 83, 47, 77, 59, 59, 106, 71, 71, 83, 53, 53, 47, 89, 121]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [642, 394, 242, 290]
+mid_budget_length_fix:  [409, 255, 198, 204, 119, 119, 142, 122]
+mid_budget_length_fix:  [274, 177, 137, 143, 80, 80, 97, 80, 91, 177, 85, 147]
+mid_budget_length_fix:  [160, 97, 57, 68, 45, 45, 51, 51, 57, 103, 51, 86, 155, 252, 178, 112]
+mid_budget_length_fix:  [109, 57, 40, 46, 34, 28, 40, 34, 40, 75, 40, 57, 109, 173, 127, 75, 121, 86, 92, 185]
+mid_budget_length_fix:  [87, 46, 29, 34, 29, 23, 29, 29, 34, 58, 29, 46, 81, 139, 104, 58, 93, 69, 69, 134, 87, 87, 99, 75]
+first number of _: 7.4375
+last number of _: 0.02734375
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [71, 35, 17, 29, 23, 17, 23, 23, 23, 47, 23, 41, 65, 112, 83, 47, 77, 59, 59, 106, 71, 71, 83, 53, 53, 47, 89, 121]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [642, 394, 242, 290]
+mid_budget_length_fix:  [409, 255, 198, 204, 119, 119, 142, 122]
+mid_budget_length_fix:  [274, 177, 137, 143, 80, 80, 97, 80, 91, 177, 85, 147]
+mid_budget_length_fix:  [160, 97, 57, 68, 45, 45, 51, 51, 57, 103, 51, 86, 155, 252, 178, 112]
+mid_budget_length_fix:  [109, 57, 40, 46, 34, 28, 40, 34, 40, 75, 40, 57, 109, 173, 127, 75, 121, 86, 92, 185]
+mid_budget_length_fix:  [87, 46, 29, 34, 29, 23, 29, 29, 34, 58, 29, 46, 81, 139, 104, 58, 93, 69, 69, 134, 87, 87, 99, 75]
+first number of _: 7.4375
+last number of _: 0.02734375
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [71, 35, 17, 29, 23, 17, 23, 23, 23, 47, 23, 41, 65, 112, 83, 47, 77, 59, 59, 106, 71, 71, 83, 53, 53, 47, 89, 121]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [517, 320, 421, 310]
+mid_budget_length_fix:  [347, 222, 302, 222, 131, 125, 119, 100]
+mid_budget_length_fix:  [228, 148, 199, 148, 85, 79, 79, 62, 114, 165, 85, 176]
+mid_budget_length_fix:  [143, 91, 126, 91, 57, 45, 51, 45, 68, 109, 57, 114, 137, 172, 149, 113]
+mid_budget_length_fix:  [104, 63, 87, 63, 40, 34, 34, 34, 52, 81, 40, 87, 98, 127, 110, 75, 116, 75, 87, 161]
+mid_budget_length_fix:  [81, 46, 64, 46, 35, 29, 29, 23, 40, 64, 35, 70, 81, 105, 87, 58, 93, 64, 70, 122, 93, 76, 81, 76]
+first number of _: 7.875
+last number of _: 0.032470703125
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [70, 40, 52, 40, 29, 23, 23, 23, 35, 52, 29, 58, 64, 87, 76, 52, 76, 52, 58, 105, 76, 64, 64, 52, 40, 46, 64, 118]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [517, 320, 421, 310]
+mid_budget_length_fix:  [347, 222, 302, 222, 131, 125, 119, 100]
+mid_budget_length_fix:  [228, 148, 199, 148, 85, 79, 79, 62, 114, 165, 85, 176]
+mid_budget_length_fix:   80%|████████  | 16/20 [05:02<01:15, 18.99s/it] 85%|████████▌ | 17/20 [05:16<00:51, 17.31s/it] 90%|█████████ | 18/20 [05:32<00:33, 16.95s/it][143, 91, 126, 91, 57, 45, 51, 45, 68, 109, 57, 114, 137, 172, 149, 113]
+mid_budget_length_fix:  [104, 63, 87, 63, 40, 34, 34, 34, 52, 81, 40, 87, 98, 127, 110, 75, 116, 75, 87, 161]
+mid_budget_length_fix:  [81, 46, 64, 46, 35, 29, 29, 23, 40, 64, 35, 70, 81, 105, 87, 58, 93, 64, 70, 122, 93, 76, 81, 76]
+first number of _: 7.875
+last number of _: 0.032470703125
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [70, 40, 52, 40, 29, 23, 23, 23, 35, 52, 29, 58, 64, 87, 76, 52, 76, 52, 58, 105, 76, 64, 64, 52, 40, 46, 64, 118]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [517, 320, 421, 310]
+mid_budget_length_fix:  [347, 222, 302, 222, 131, 125, 119, 100]
+mid_budget_length_fix:  [228, 148, 199, 148, 85, 79, 79, 62, 114, 165, 85, 176]
+mid_budget_length_fix:  [143, 91, 126, 91, 57, 45, 51, 45, 68, 109, 57, 114, 137, 172, 149, 113]
+mid_budget_length_fix:  [104, 63, 87, 63, 40, 34, 34, 34, 52, 81, 40, 87, 98, 127, 110, 75, 116, 75, 87, 161]
+mid_budget_length_fix:  [81, 46, 64, 46, 35, 29, 29, 23, 40, 64, 35, 70, 81, 105, 87, 58, 93, 64, 70, 122, 93, 76, 81, 76]
+first number of _: 7.875
+last number of _: 0.032470703125
+需要增加的数量： tensor(12, device='cuda:0')
+mid_budget_length_fix:  [70, 40, 52, 40, 29, 23, 23, 23, 35, 52, 29, 58, 64, 87, 76, 52, 76, 52, 58, 105, 76, 64, 64, 52, 40, 46, 64, 118]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [612, 325, 359, 272]
+mid_budget_length_fix:  [403, 227, 278, 198, 130, 130, 102, 100]
+mid_budget_length_fix:  [270, 144, 184, 126, 86, 80, 69, 63, 103, 167, 98, 178]
+mid_budget_length_fix:  [165, 91, 108, 74, 57, 57, 45, 39, 68, 108, 68, 114, 165, 153, 136, 120]
+mid_budget_length_fix:  [127, 69, 81, 57, 46, 40, 34, 28, 52, 81, 52, 86, 121, 115, 104, 86, 92, 75, 86, 136]
+mid_budget_length_fix:  [105, 58, 64, 46, 35, 35, 29, 23, 41, 64, 41, 70, 99, 93, 82, 70, 76, 64, 70, 99, 82, 70, 82, 70]
+first number of _: 7.96875
+last number of _: 0.03125
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [88, 46, 52, 35, 29, 29, 23, 17, 35, 52, 35, 58, 82, 82, 70, 58, 64, 52, 52, 88, 70, 58, 70, 46, 41, 46, 76, 114]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [612, 325, 359, 272]
+mid_budget_length_fix:  [403, 227, 278, 198, 130, 130, 102, 100]
+mid_budget_length_fix:  [270, 144, 184, 126, 86, 80, 69, 63, 103, 167, 98, 178]
+mid_budget_length_fix:  [165, 91, 108, 74, 57, 57, 45, 39, 68, 108, 68, 114, 165, 153, 136, 120]
+mid_budget_length_fix:  [127, 69, 81, 57, 46, 40, 34, 28, 52, 81, 52, 86, 121, 115, 104, 86, 92, 75, 86, 136]
+mid_budget_length_fix:  [105, 58, 64, 46, 35, 35, 29, 23, 41, 64, 41, 70, 99, 93, 82, 70, 76, 64, 70, 99, 82, 70, 82, 70]
+first number of _: 7.96875
+last number of _: 0.03125
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [88, 46, 52, 35, 29, 29, 23, 17, 35, 52, 35, 58, 82, 82, 70, 58, 64, 52, 52, 88, 70, 58, 70, 46, 41, 46, 76, 114]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [612, 325, 359, 272]
+mid_budget_length_fix:  [403, 227, 278, 198, 130, 130, 102, 100]
+mid_budget_length_fix:  [270, 144, 184, 126, 86, 80, 69, 63, 103, 167, 98, 178]
+mid_budget_length_fix:  [165, 91, 108, 74, 57, 57, 45, 39, 68, 108, 68, 114, 165, 153, 136, 120]
+mid_budget_length_fix:  [127, 69, 81, 57, 46, 40, 34, 28, 52, 81, 52, 86, 121, 115, 104, 86, 92, 75, 86, 136]
+mid_budget_length_fix:  [105, 58, 64, 46, 35, 35, 29, 23, 41, 64, 41, 70, 99, 93, 82, 70, 76, 64, 70, 99, 82, 70, 82, 70]
+first number of _: 7.96875
+last number of _: 0.03125
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [88, 46, 52, 35, 29, 29, 23, 17, 35, 52, 35, 58, 82, 82, 70, 58, 64, 52, 52, 88, 70, 58, 70, 46, 41, 46, 76, 114]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [496, 338, 389, 345]
+mid_budget_length_fix:  [316, 226, 288, 237, 124, 124, 124, 129]
+mid_budget_length_fix:  [206, 143, 171, 148, 74, 74, 74, 80, 143, 194, 80, 181]
+mid_budget_length_fix:  [121, 86, 98, 81, 52, 46, 46, 46, 92, 127, 52, 115, 150, 173, 167, 116]
+mid_budget_length_fix:  [81, 57, 63, 57, 40, 34, 34, 34, 69, 86, 40, 81, 104, 121, 121, 81, 109, 86, 98, 172]
+mid_budget_length_fix:  [64, 41, 46, 41, 29, 29, 29, 29, 52, 70, 29, 64, 82, 93, 99, 64, 93, 70, 82, 129, 88, 76, 93, 76]
+first number of _: 7.75
+last number of _: 0.03271484375
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [53, 35, 35, 35, 23, 23, 23, 23, 47, 59, 23, 53, 65, 76, 82, 53, 76, 59, 65, 106, 71, 65, 82, 53, 41, 47, 76, 119]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [496, 338, 389, 345]
+mid_budget_length_fix:  [316, 226, 288, 237, 124, 124, 124, 129]
+mid_budget_length_fix:  [206, 143, 171, 148, 74, 74, 74, 80, 143, 194, 80, 181]
+mid_budget_length_fix:  [121, 86, 98, 81, 52, 46, 46, 46, 92, 127, 52, 115, 150, 173, 167, 116]
+mid_budget_length_fix:  [81, 57, 63, 57, 40, 34, 34, 34, 69, 86, 40, 81, 104, 121, 121, 81, 109, 86, 98, 172]
+mid_budget_length_fix:  [64, 41, 46, 41, 29, 29, 29, 29, 52, 70, 29, 64, 82, 93, 99, 64, 93, 70, 82, 129, 88, 76, 93, 76]
+first number of _: 7.75
+last number of _: 0.03271484375
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [53, 35, 35, 35, 23, 23, 23, 23, 47, 59, 23, 53, 65, 76, 82, 53, 76, 59, 65, 106, 71, 65, 82, 53, 41, 47, 76, 119]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [496, 338, 389, 345]
+mid_budget_length_fix:  [316, 226, 288, 237, 124, 124, 124, 129]
+mid_budget_length_fix:  [206, 143, 171, 148, 74, 74, 74, 80, 143, 194, 80, 181]
+mid_budget_length_fix:  [121, 86, 98, 81, 52, 46, 46, 46, 92, 127, 52, 115, 150, 173, 167, 116]
+mid_budget_length_fix:  [81, 57, 63, 57, 40, 34, 34, 34, 69, 86, 40, 81, 104, 121, 121, 81, 109, 86, 98, 172]
+mid_budget_length_fix:  [64, 41, 46, 41, 29, 29, 29, 29, 52, 70, 29, 64, 82, 93, 99, 64, 93, 70, 82, 129, 88, 76, 93, 76]
+first number of _: 7.75
+last number of _: 0.03271484375
+需要增加的数量： tensor(11, device='cuda:0')
+mid_budget_length_fix:  [53, 35, 35, 35, 23, 23, 23, 23, 47, 59, 23, 53, 65, 76, 82, 53, 76, 59, 65, 106, 71, 65, 82, 53, 41, 47, 76, 119]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [592, 366, 310, 300]
+mid_budget_length_fix:  [409, 289, 244, 210, 96, 113, 102, 105]
+mid_budget_length_fix:  [273, 188, 159, 136, 62, 74, 68, 68, 91, 176, 108, 165]
+mid_budget_length_fix:  [162, 104, 86, 81, 40, 46, 40, 46, 57, 109, 69, 109, 156, 173, 150, 140]
+mid_budget_length_fix:  [116, 69, 58, 58, 29, 34, 34, 34, 40, 81, 52, 75, 116, 128, 116, 99, 99, 87, 110, 133]
+mid_budget_length_fix:  [92, 57, 46, 46, 23, 28, 28, 23, 34, 63, 40, 63, 92, 104, 92, 81, 81, 69, 92, 98, 86, 86, 75, 69]
+first number of _: 7.96875
+last number of _: 0.028076171875
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [76, 46, 35, 35, 17, 23, 23, 23, 29, 52, 35, 52, 76, 88, 82, 70, 70, 58, 76, 88, 70, 70, 64, 52, 46, 41, 70, 101]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [592, 366, 310, 300]
+mid_budget_length_fix:  [409, 289, 244, 210, 96, 113, 102, 105]
+mid_budget_length_fix:  [273, 188, 159, 136, 62, 74, 68, 68, 91, 176, 108, 165]
+mid_budget_length_fix:  [162, 104, 86, 81, 40, 46, 40, 46, 57, 109, 69, 109, 156, 173, 150, 140]
+mid_budget_length_fix:  [116, 69, 58, 58, 29, 34, 34, 34, 40, 81, 52, 75, 116, 128, 116, 99, 99, 87, 110, 133]
+mid_budget_length_fix:   95%|█████████▌| 19/20 [05:47<00:16, 16.26s/it]100%|██████████| 20/20 [06:03<00:00, 16.45s/it]100%|██████████| 20/20 [06:03<00:00, 18.19s/it]
+[92, 57, 46, 46, 23, 28, 28, 23, 34, 63, 40, 63, 92, 104, 92, 81, 81, 69, 92, 98, 86, 86, 75, 69]
+first number of _: 7.96875
+last number of _: 0.028076171875
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [76, 46, 35, 35, 17, 23, 23, 23, 29, 52, 35, 52, 76, 88, 82, 70, 70, 58, 76, 88, 70, 70, 64, 52, 46, 41, 70, 101]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [592, 366, 310, 300]
+mid_budget_length_fix:  [409, 289, 244, 210, 96, 113, 102, 105]
+mid_budget_length_fix:  [273, 188, 159, 136, 62, 74, 68, 68, 91, 176, 108, 165]
+mid_budget_length_fix:  [162, 104, 86, 81, 40, 46, 40, 46, 57, 109, 69, 109, 156, 173, 150, 140]
+mid_budget_length_fix:  [116, 69, 58, 58, 29, 34, 34, 34, 40, 81, 52, 75, 116, 128, 116, 99, 99, 87, 110, 133]
+mid_budget_length_fix:  [92, 57, 46, 46, 23, 28, 28, 23, 34, 63, 40, 63, 92, 104, 92, 81, 81, 69, 92, 98, 86, 86, 75, 69]
+first number of _: 7.96875
+last number of _: 0.028076171875
+需要增加的数量： tensor(14, device='cuda:0')
+mid_budget_length_fix:  [76, 46, 35, 35, 17, 23, 23, 23, 29, 52, 35, 52, 76, 88, 82, 70, 70, 58, 76, 88, 70, 70, 64, 52, 46, 41, 70, 101]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [674, 314, 331, 249]
+mid_budget_length_fix:  [467, 239, 279, 176, 85, 102, 102, 118]
+mid_budget_length_fix:  [307, 159, 188, 114, 57, 68, 68, 74, 102, 165, 108, 158]
+mid_budget_length_fix:  [195, 91, 97, 63, 34, 45, 45, 51, 68, 109, 68, 103, 149, 155, 149, 146]
+mid_budget_length_fix:  [138, 63, 63, 46, 28, 34, 28, 34, 51, 80, 51, 80, 115, 115, 115, 103, 109, 80, 109, 126]
+mid_budget_length_fix:  [111, 52, 52, 40, 23, 29, 23, 29, 40, 64, 40, 64, 93, 99, 93, 81, 93, 64, 93, 93, 76, 81, 64, 71]
+first number of _: 8.0
+last number of _: 0.0302734375
+需要增加的数量： tensor(13, device='cuda:0')
+mid_budget_length_fix:  [93, 41, 46, 35, 17, 23, 23, 23, 35, 58, 35, 58, 82, 82, 82, 76, 76, 58, 76, 82, 64, 70, 58, 46, 35, 35, 64, 95]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [674, 314, 331, 249]
+mid_budget_length_fix:  [467, 239, 279, 176, 85, 102, 102, 118]
+mid_budget_length_fix:  [307, 159, 188, 114, 57, 68, 68, 74, 102, 165, 108, 158]
+mid_budget_length_fix:  [195, 91, 97, 63, 34, 45, 45, 51, 68, 109, 68, 103, 149, 155, 149, 146]
+mid_budget_length_fix:  [138, 63, 63, 46, 28, 34, 28, 34, 51, 80, 51, 80, 115, 115, 115, 103, 109, 80, 109, 126]
+mid_budget_length_fix:  [111, 52, 52, 40, 23, 29, 23, 29, 40, 64, 40, 64, 93, 99, 93, 81, 93, 64, 93, 93, 76, 81, 64, 71]
+first number of _: 8.0
+last number of _: 0.0302734375
+需要增加的数量： tensor(13, device='cuda:0')
+mid_budget_length_fix:  [93, 41, 46, 35, 17, 23, 23, 23, 35, 58, 35, 58, 82, 82, 82, 76, 76, 58, 76, 82, 64, 70, 58, 46, 35, 35, 64, 95]
+DynamicKV max capacity prompt: 64                     window size: 8                     base: 56 radio_max: 5.0
+mid_budget_length_fix:  [674, 314, 331, 249]
+mid_budget_length_fix:  [467, 239, 279, 176, 85, 102, 102, 118]
+mid_budget_length_fix:  [307, 159, 188, 114, 57, 68, 68, 74, 102, 165, 108, 158]
+mid_budget_length_fix:  [195, 91, 97, 63, 34, 45, 45, 51, 68, 109, 68, 103, 149, 155, 149, 146]
+mid_budget_length_fix:  [138, 63, 63, 46, 28, 34, 28, 34, 51, 80, 51, 80, 115, 115, 115, 103, 109, 80, 109, 126]
+mid_budget_length_fix:  [111, 52, 52, 40, 23, 29, 23, 29, 40, 64, 40, 64, 93, 99, 93, 81, 93, 64, 93, 93, 76, 81, 64, 71]
+first number of _: 8.0
+last number of _: 0.0302734375
+需要增加的数量： tensor(13, device='cuda:0')
+mid_budget_length_fix:  [93, 41, 46, 35, 17, 23, 23, 23, 35, 58, 35, 58, 82, 82, 82, 76, 76, 58, 76, 82, 64, 70, 58, 46, 35, 35, 64, 95]
